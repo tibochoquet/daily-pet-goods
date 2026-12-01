@@ -2,17 +2,26 @@
  * Central image registry for Daily Pet Goods.
  * All brand images live in /public/assets/images/.
  * Each image is used exactly once - update paths here to swap.
+ *
+ * Kerst 2026: zes beelden staan op hun kerstversie (`*-kerst.jpg`).
+ * Dezelfde scenes, dezelfde uitsnede en dezelfde producten op dezelfde
+ * plek - alleen aangekleed. De gewone foto's staan er nog naast, dus na
+ * de feestdagen zet je de zes paden hieronder terug; de alt-teksten bij
+ * de gebruikers moeten dan mee, want die beschrijven nu de kerstmutsen.
+ * Nieuwe bestandsnamen in plaats van de oude overschrijven, omdat een
+ * ongewijzigde URL bij bezoekers en op de CDN nog de oude foto kan
+ * blijven serveren.
  */
 
 export const brandImages = {
-  /** Homepage hero - golden retriever on dark grey lounge bed, grey cat beside him. Used: homepage hero, desktop only. */
-  heroMain: '/assets/images/heromain.jpeg',
+  /** Kerst: golden retriever met kerstmuts en kersttrui op het grijze loungebed, grijze kat ernaast, kerstboom erachter. Used: homepage hero, desktop only. Normaal: heromain.jpeg */
+  heroMain: '/assets/images/heromain-kerst.jpg',
 
-  /** Homepage hero - Cavalier King Charles spaniel and grey British Shorthair on a dog bed. Used: homepage hero, phone only. */
-  heroMobile: '/assets/images/hero-mobile-lifestyle.jpg',
+  /** Kerst: Cavalier King Charles spaniël en Britse korthaar met kerstmuts op een hondenmand, kerstboom en haard erachter. Used: homepage hero, phone only. Normaal: hero-mobile-lifestyle.jpg */
+  heroMobile: '/assets/images/hero-mobile-lifestyle-kerst.jpg',
 
-  /** Flat-lay of premium pet accessories: bed, bag, harness, bowls, leash. Used: editorial section homepage. */
-  accessories: '/assets/images/accecoires.jpeg',
+  /** Kerst: dezelfde flat-lay van mand, tas, tuigje, bakken en riem, met kerstboom, dennengroen en lichtjes erbij. Used: editorial section homepage. Normaal: accecoires.jpeg */
+  accessories: '/assets/images/accecoires-kerst.jpg',
 
   /** Lifestyle - golden retriever on cream lounge bed, grey cat on armchair. Used: about page hero. */
   lifestyleHero: '/assets/images/lifestyle-hero.jpg',
@@ -44,14 +53,14 @@ export const brandImages = {
   /** Tabby cat lying on a cooling mat. Used: /katten koelmatten section hero. */
   catCoolingCover: '/assets/images/koelmatkat.jpg',
 
-  /** General lifestyle scene - dog bed, cat and bowls. Used: shop page hero. */
-  lifestyleGeneral: '/assets/images/vanalles.jpg',
+  /** Kerst: dezelfde woonkamer met mand, kat en bakken, nu met kerstboom en cadeaus. Used: shop page hero - de hotspots in app/shop/page.tsx wijzen nog naar dezelfde plekken. Normaal: vanalles.jpg */
+  lifestyleGeneral: '/assets/images/vanalles-kerst.jpg',
 
-  /** Golden retriever asleep in a donut bed, feeding station in the background. Used: homepage "Honden" category tile. */
-  hondenTile: '/assets/images/honden_cover.jpg',
+  /** Kerst: dezelfde donutmand, nu met kerstmuts en kersttrui, kerstboom met cadeaus erachter. Used: homepage "Honden" category tile. Normaal: honden_cover.jpg */
+  hondenTile: '/assets/images/honden_cover-kerst.jpg',
 
-  /** Grey British Shorthair beside a mango wood feeding station. Used: homepage "Katten" category tile. */
-  kattenTile: '/assets/images/katten_cover.jpg',
+  /** Kerst: dezelfde kat bij het houten voerstation, nu met kerstmuts en kersttrui. Used: homepage "Katten" category tile. Normaal: katten_cover.jpg */
+  kattenTile: '/assets/images/katten_cover-kerst.jpg',
 } as const
 
 export type BrandImageKey = keyof typeof brandImages

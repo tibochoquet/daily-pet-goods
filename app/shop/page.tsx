@@ -41,7 +41,7 @@ export default function ShopPage() {
         ctaHref="/shop#collectie"
         breadcrumbLabel="Alle producten"
         image={brandImages.lifestyleGeneral}
-        imageAlt="Hond en kat ontspannen tussen voerbakken en een hondenmand in een lichte woonkamer"
+        imageAlt="Hond en kat met kerstmuts ontspannen tussen voerbakken en een hondenmand, bij een versierde kerstboom in een lichte woonkamer"
         tags={[
           { label: 'Verhoogde Hondenbak', price: 39.99, href: '/products/verhoogde-hondenbak', top: '61%', left: '25%' },
           { label: 'Voerbak Mangohout', price: 29.99, href: '/products/voerbak-mangohout', top: '78%', left: '19%' },

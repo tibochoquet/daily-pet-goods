@@ -10,7 +10,7 @@ const categories = [
     href: '/honden',
     image: brandImages.hondenTile,
     imagePosition: 'object-center',
-    alt: 'Golden retriever slaapt in een pluche donutmand, met een houten voerstation op de achtergrond',
+    alt: 'Golden retriever met kerstmuts slaapt in een pluche donutmand, met een houten voerstation en een verlichte kerstboom op de achtergrond',
   },
   {
     title: 'Katten',
@@ -18,7 +18,7 @@ const categories = [
     href: '/katten',
     image: brandImages.kattenTile,
     imagePosition: 'object-center',
-    alt: 'Grijze kat naast een houten voerstation met roestvrijstalen bakken',
+    alt: 'Grijze kat met kerstmuts en rode kersttrui naast een houten voerstation, met een verlichte kerstboom op de achtergrond',
   },
 ]
 

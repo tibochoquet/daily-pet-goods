@@ -90,8 +90,15 @@ export const sale = {
    * NEXT_PUBLIC_SALE_ENABLED heeft er voorrang op. Lees hem nooit
    * rechtstreeks maar via `saleEnabled()`, anders mis je de
    * omgevingsvariabele.
+   *
+   * Black Friday liep van 21 tot en met 30 november 2026 en is voorbij.
+   * De einddatum hieronder zette de actie op 1 december vanzelf uit;
+   * deze schakelaar staat er sindsdien ook op uit, zodat een nieuwe
+   * datum hier niet per ongeluk de oude campagnenaam en percentages
+   * terugzet. Voor een volgende actie: naam, percentages en beide datums
+   * aanpassen en dit weer op true.
    */
-  enabled: true,
+  enabled: false,
   /**
    * Begin en eind met expliciete tijdzone-offset in de string.
    *

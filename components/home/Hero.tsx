@@ -320,7 +320,7 @@ export default function Hero() {
       <div className="sm:hidden relative overflow-hidden min-h-[640px]">
         <Image
           src={brandImages.heroMobile}
-          alt="Cavalier King Charles spaniël en Britse korthaar kat samen op een hondenmand"
+          alt="Cavalier King Charles spaniël en Britse korthaar kat met kerstmuts en rode kersttrui samen op een hondenmand, voor een verlichte kerstboom"
           fill
           className="object-cover"
           priority
@@ -391,7 +391,7 @@ export default function Hero() {
       <div className="hidden lg:flex relative min-h-[88vh] items-center overflow-hidden">
         <Image
           src={brandImages.heroMain}
-          alt="Golden retriever rustend op een premium grijs loungebed, grijze kat ernaast in een lichte moderne woonkamer"
+          alt="Golden retriever met kerstmuts en rode kersttrui op een premium grijs loungebed, grijze kat ernaast, bij een versierde kerstboom in een lichte woonkamer"
           fill
           className="object-cover"
           priority

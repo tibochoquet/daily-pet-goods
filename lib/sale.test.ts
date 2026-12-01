@@ -22,6 +22,30 @@ import { products } from './products'
  * periode.
  */
 
+/**
+ * Draait een test alsof de campagne aanstaat.
+ *
+ * `sale.enabled` gaat uit zodra een actie voorbij is - zie config/sale.ts
+ * - maar de rekenmachine eronder moet blijven kloppen voor de volgende
+ * campagne. Deze tests zetten de schakelaar daarom om via dezelfde
+ * omgevingsvariabele die de site ook gebruikt. Die wordt bij elke
+ * aanroep opnieuw gelezen, dus dat werkt zonder de module te herladen,
+ * en de oude waarde gaat er in `finally` weer in.
+ *
+ * Alleen voor tests die een lopende actie nodig hebben; de tests over de
+ * periode eromheen en over het afronden draaien gewoon.
+ */
+function metCampagneAan<T>(fn: () => T): T {
+  const oud = process.env.NEXT_PUBLIC_SALE_ENABLED
+  try {
+    process.env.NEXT_PUBLIC_SALE_ENABLED = '1'
+    return fn()
+  } finally {
+    if (oud === undefined) delete process.env.NEXT_PUBLIC_SALE_ENABLED
+    else process.env.NEXT_PUBLIC_SALE_ENABLED = oud
+  }
+}
+
 /** Een moment middenin de actie, en twee er net buiten. */
 const tijdens = new Date(saleStart.getTime() + 24 * 60 * 60 * 1000)
 const ervoor = new Date(saleStart.getTime() - 1000)
@@ -75,21 +99,23 @@ test('pricingFor: een variant zonder prijs blijft zonder prijs', () => {
   assert.equal(pricingFor(null, false), null)
 })
 
-test('de actie loopt op 21 november', () => {
-  // De dag waarop hij live moest staan. Bewust niet `isSaleActive()` met
-  // de echte klok: die test zou in december omvallen zonder dat er iets
-  // stuk is.
-  assert.equal(isSaleActive(new Date('2026-11-21T12:00:00+01:00')), true)
-  assert.equal(isSaleActive(new Date('2026-11-21T00:00:00+01:00')), true, 'vanaf middernacht')
-})
+test('de actie loopt op 21 november', () =>
+  metCampagneAan(() => {
+    // De dag waarop hij live moest staan. Bewust niet `isSaleActive()` met
+    // de echte klok: die test zou in december omvallen zonder dat er iets
+    // stuk is.
+    assert.equal(isSaleActive(new Date('2026-11-21T12:00:00+01:00')), true)
+    assert.equal(isSaleActive(new Date('2026-11-21T00:00:00+01:00')), true, 'vanaf middernacht')
+  }))
 
-test('de actie loopt alleen tussen start en eind', () => {
-  assert.equal(isSaleActive(ervoor), false)
-  assert.equal(isSaleActive(saleStart), true, 'de eerste seconde telt mee')
-  assert.equal(isSaleActive(tijdens), true)
-  assert.equal(isSaleActive(saleEnd), true, 'de laatste seconde telt mee')
-  assert.equal(isSaleActive(erna), false)
-})
+test('de actie loopt alleen tussen start en eind', () =>
+  metCampagneAan(() => {
+    assert.equal(isSaleActive(ervoor), false)
+    assert.equal(isSaleActive(saleStart), true, 'de eerste seconde telt mee')
+    assert.equal(isSaleActive(tijdens), true)
+    assert.equal(isSaleActive(saleEnd), true, 'de laatste seconde telt mee')
+    assert.equal(isSaleActive(erna), false)
+  }))
 
 test('start en eind staan op de bedoelde Nederlandse tijd', () => {
   // Niet de ISO-string herhalen maar de uitkomst in Amsterdamse tijd
@@ -139,27 +165,29 @@ test('winkelwagenkorting rondt per stuk af, niet over het subtotaal', () => {
   assert.notEqual(perStuk, Math.round((1995 * 2 * sale.discountPercent) / 100))
 })
 
-test('winkelwagenkorting rekent met de echte productprijzen', () => {
-  // Een bestaande variant met een prijs, uit de echte productdata.
-  const variant = products.flatMap((p) => p.variants).find((v) => v.price !== null)
-  assert.ok(variant && variant.price !== null, 'er hoort minstens één variant met prijs te zijn')
+test('winkelwagenkorting rekent met de echte productprijzen', () =>
+  metCampagneAan(() => {
+    // Een bestaande variant met een prijs, uit de echte productdata.
+    const variant = products.flatMap((p) => p.variants).find((v) => v.price !== null)
+    assert.ok(variant && variant.price !== null, 'er hoort minstens één variant met prijs te zijn')
 
-  const korting = calculateSaleDiscount([{ id: variant.id, quantity: 2 }], tijdens)
-  assert.ok(korting)
-  assert.equal(korting.subtotal, (toCents(variant.price) * 2) / 100)
-  assert.equal(korting.amountOff, (saleDiscountCents(toCents(variant.price)) * 2) / 100)
-  assert.equal(korting.percentOff, sale.discountPercent)
-})
+    const korting = calculateSaleDiscount([{ id: variant.id, quantity: 2 }], tijdens)
+    assert.ok(korting)
+    assert.equal(korting.subtotal, (toCents(variant.price) * 2) / 100)
+    assert.equal(korting.amountOff, (saleDiscountCents(toCents(variant.price)) * 2) / 100)
+    assert.equal(korting.percentOff, sale.discountPercent)
+  }))
 
-test('na de einddatum geeft de server geen korting meer', () => {
-  const variant = products.flatMap((p) => p.variants).find((v) => v.price !== null)
-  assert.ok(variant)
-  const regels = [{ id: variant.id, quantity: 1 }]
+test('na de einddatum geeft de server geen korting meer', () =>
+  metCampagneAan(() => {
+    const variant = products.flatMap((p) => p.variants).find((v) => v.price !== null)
+    assert.ok(variant)
+    const regels = [{ id: variant.id, quantity: 1 }]
 
-  assert.ok(calculateSaleDiscount(regels, tijdens), 'tijdens de actie wel')
-  assert.equal(calculateSaleDiscount(regels, erna), null, 'erna niet')
-  assert.equal(calculateSaleDiscount(regels, ervoor), null, 'ervoor ook niet')
-})
+    assert.ok(calculateSaleDiscount(regels, tijdens), 'tijdens de actie wel')
+    assert.equal(calculateSaleDiscount(regels, erna), null, 'erna niet')
+    assert.equal(calculateSaleDiscount(regels, ervoor), null, 'ervoor ook niet')
+  }))
 
 test('onbekende of onzinnige regels leveren geen korting op', () => {
   assert.equal(calculateSaleDiscount([], tijdens), null)
@@ -300,59 +328,61 @@ test('het kortingslabel noemt het percentage dat echt is toegepast', () => {
   assert.match(saleDiscountLabel(sale.tierDiscountPercent), /\(20%\)$/)
 })
 
-test('de server rekent precies hetzelfde als de winkelwagen', () => {
-  // De winkelwagen rekent met prijzen uit de browser, de checkout met
-  // prijzen uit lib/products.ts. Wijken die twee ook maar een cent af,
-  // dan int Stripe iets anders dan er op het scherm stond. Dit is de
-  // test die dat vastzet - voor beide treden.
-  const metPrijs = products
-    .flatMap((p) => p.variants)
-    .filter((v): v is (typeof v) & { price: number } => v.price !== null)
-  assert.ok(metPrijs.length >= 2)
+test('de server rekent precies hetzelfde als de winkelwagen', () =>
+  metCampagneAan(() => {
+    // De winkelwagen rekent met prijzen uit de browser, de checkout met
+    // prijzen uit lib/products.ts. Wijken die twee ook maar een cent af,
+    // dan int Stripe iets anders dan er op het scherm stond. Dit is de
+    // test die dat vastzet - voor beide treden.
+    const metPrijs = products
+      .flatMap((p) => p.variants)
+      .filter((v): v is (typeof v) & { price: number } => v.price !== null)
+    assert.ok(metPrijs.length >= 2)
 
-  const opPrijs = [...metPrijs].sort((a, b) => a.price - b.price)
-  const goedkoopste = opPrijs[0]
-  const duurste = opPrijs[opPrijs.length - 1]
+    const opPrijs = [...metPrijs].sort((a, b) => a.price - b.price)
+    const goedkoopste = opPrijs[0]
+    const duurste = opPrijs[opPrijs.length - 1]
 
-  const winkelwagens = [
-    [{ id: goedkoopste.id, quantity: 1 }],
-    [{ id: duurste.id, quantity: 3 }],
-    [
-      { id: duurste.id, quantity: 2 },
-      { id: goedkoopste.id, quantity: 1 },
-    ],
-  ]
+    const winkelwagens = [
+      [{ id: goedkoopste.id, quantity: 1 }],
+      [{ id: duurste.id, quantity: 3 }],
+      [
+        { id: duurste.id, quantity: 2 },
+        { id: goedkoopste.id, quantity: 1 },
+      ],
+    ]
 
-  for (const regels of winkelwagens) {
-    const server = calculateSaleDiscount(regels, tijdens)
-    const prijzen = regels.map((r) => ({
-      price: metPrijs.find((v) => v.id === r.id)!.price,
-      quantity: r.quantity,
-    }))
-    const winkelwagen = saleCartTotals(prijzen, true)
+    for (const regels of winkelwagens) {
+      const server = calculateSaleDiscount(regels, tijdens)
+      const prijzen = regels.map((r) => ({
+        price: metPrijs.find((v) => v.id === r.id)!.price,
+        quantity: r.quantity,
+      }))
+      const winkelwagen = saleCartTotals(prijzen, true)
 
-    assert.ok(server, 'tijdens de actie hoort er korting te zijn')
-    assert.equal(server.subtotal, winkelwagen.subtotal)
-    assert.equal(server.percentOff, winkelwagen.percent)
-    assert.equal(server.amountOff, winkelwagen.amountOff)
-    assert.equal(server.label, saleDiscountLabel(winkelwagen.percent))
-  }
+      assert.ok(server, 'tijdens de actie hoort er korting te zijn')
+      assert.equal(server.subtotal, winkelwagen.subtotal)
+      assert.equal(server.percentOff, winkelwagen.percent)
+      assert.equal(server.amountOff, winkelwagen.amountOff)
+      assert.equal(server.label, saleDiscountLabel(winkelwagen.percent))
+    }
 
-  // En minstens één van die winkelwagens hoort de hoge trede te halen,
-  // anders test het bovenstaande alleen de 10%.
-  const driemaalDuurste = saleCartTotals([{ price: duurste.price, quantity: 3 }], true)
-  assert.equal(driemaalDuurste.tierReached, true, 'drie keer het duurste product haalt de drempel')
-  assert.equal(driemaalDuurste.percent, sale.tierDiscountPercent)
-})
+    // En minstens één van die winkelwagens hoort de hoge trede te halen,
+    // anders test het bovenstaande alleen de 10%.
+    const driemaalDuurste = saleCartTotals([{ price: duurste.price, quantity: 3 }], true)
+    assert.equal(driemaalDuurste.tierReached, true, 'drie keer het duurste product haalt de drempel')
+    assert.equal(driemaalDuurste.percent, sale.tierDiscountPercent)
+  }))
 
-test('na de einddatum ook geen 20%, hoe vol de winkelwagen ook is', () => {
-  const variant = products.flatMap((p) => p.variants).find((v) => v.price !== null)
-  assert.ok(variant)
-  // Twintig stuks is ruim boven de drempel.
-  const regels = [{ id: variant.id, quantity: 20 }]
-  const tijdensActie = calculateSaleDiscount(regels, tijdens)
-  assert.ok(tijdensActie)
-  assert.equal(tijdensActie.percentOff, sale.tierDiscountPercent)
-  assert.equal(calculateSaleDiscount(regels, erna), null, 'erna niets')
-  assert.equal(calculateSaleDiscount(regels, ervoor), null, 'ervoor ook niets')
-})
+test('na de einddatum ook geen 20%, hoe vol de winkelwagen ook is', () =>
+  metCampagneAan(() => {
+    const variant = products.flatMap((p) => p.variants).find((v) => v.price !== null)
+    assert.ok(variant)
+    // Twintig stuks is ruim boven de drempel.
+    const regels = [{ id: variant.id, quantity: 20 }]
+    const tijdensActie = calculateSaleDiscount(regels, tijdens)
+    assert.ok(tijdensActie)
+    assert.equal(tijdensActie.percentOff, sale.tierDiscountPercent)
+    assert.equal(calculateSaleDiscount(regels, erna), null, 'erna niets')
+    assert.equal(calculateSaleDiscount(regels, ervoor), null, 'ervoor ook niets')
+  }))

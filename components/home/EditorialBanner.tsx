@@ -9,7 +9,7 @@ export default function EditorialBanner() {
       {/* Full-bleed accessories flat-lay */}
       <Image
         src={brandImages.accessories}
-        alt="Premium huisdieraccessoires uitgestald: hondenmand, reistas, tuigje, bakken, halsband en riem op een houten ondergrond"
+        alt="Premium huisdieraccessoires uitgestald: hondenmand, reistas, tuigje, bakken, halsband en riem op een houten ondergrond, met een verlichte kerstboom erachter"
         fill
         className="object-cover object-center"
         sizes="100vw"
