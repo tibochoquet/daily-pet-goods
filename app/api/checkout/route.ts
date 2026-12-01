@@ -5,7 +5,7 @@ import { getStripe } from '@/lib/stripe'
 import { getVariantById } from '@/lib/products'
 import { calculateDiscount } from '@/lib/discounts'
 import { calculateSaleDiscount } from '@/lib/saleCart'
-import { isSaleActive, sale } from '@/config/sale'
+import { isSaleActive } from '@/config/sale'
 import { isPreorder, preorderLabel, preorderZin } from '@/lib/preorder'
 import { business, PUBLIC_BASE_URL, SITE_URL } from '@/lib/business'
 
@@ -189,9 +189,13 @@ export async function POST(req: NextRequest) {
   if (typeof body.saleShown === 'boolean' && body.saleShown !== saleActiveNow) {
     return NextResponse.json(
       {
+        // Zonder campagnenaam: deze melding kan ook weken na een actie
+        // nog opduiken bij een tab die al die tijd open stond, en dan
+        // leest "de Black Friday-actie is net afgelopen" als een actie
+        // die nu loopt.
         error: saleActiveNow
-          ? `De ${sale.campaign}-actie is net begonnen. Herlaad de pagina voor de nieuwe prijzen.`
-          : `De ${sale.campaign}-actie is net afgelopen. Herlaad de pagina voor de actuele prijzen.`,
+          ? 'Er loopt inmiddels een actie. Herlaad de pagina voor de nieuwe prijzen.'
+          : 'Deze pagina stond nog op actieprijzen. Herlaad hem voor de actuele prijzen.',
       },
       { status: 409 }
     )
