@@ -11,6 +11,8 @@ import { useSizeMemory } from '@/components/shop/SizeMemory'
 import { pricingFor } from '@/lib/sale'
 import { sale, saleTierLabel } from '@/config/sale'
 import SaleBadge from '@/components/sale/SaleBadge'
+import Sterren from '@/components/shop/Sterren'
+import type { ReviewSamenvatting } from '@/lib/reviews'
 
 type MediaItem =
   | { type: 'video'; src: string; alt: string }
@@ -31,17 +33,23 @@ export interface KleurKeuze {
  * `preorderDatum` komt om dezelfde reden als kant-en-klare tekst binnen
  * ("4 december") in plaats van als datum. Is hij null, dan is dit een
  * gewoon product en belooft de pagina gewoon verzending vandaag.
+ *
+ * `review` is de regel bij de prijs. Die komt ook van de server, want de
+ * reviews staan in de database; welk van de twee gevallen het is, is in
+ * lib/reviews.ts beslist en niet hier.
  */
 export default function ProductDetailClient({
   product,
   saleActive,
   preorderDatum = null,
   kleuren = [],
+  review = null,
 }: {
   product: Product
   saleActive: boolean
   preorderDatum?: string | null
   kleuren?: KleurKeuze[]
+  review?: ReviewSamenvatting | null
 }) {
   const geheugen = useSizeMemory()
   /**
@@ -232,6 +240,52 @@ export default function ProductDetailClient({
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1A1A1A] leading-tight mb-4">
             {product.name}
           </h1>
+
+          {/* De reviewregel. Bij `dit-product` is dit het cijfer van dit
+              artikel en mag het er als zodanig staan. Bij
+              `ander-product` is het dat juist niet: dan staat de
+              productnaam in de regel zelf en zegt de regel eronder dat
+              hier nog niets staat. Zonder die twee toevoegingen zouden
+              vijf sterren onder deze titel een cijfer beloven dat dit
+              product niet heeft. */}
+          {review?.bron === 'dit-product' && (
+            <a
+              href="#reviews"
+              className="group -mt-1 mb-4 inline-flex items-center gap-2 text-sm text-[#4B5563]"
+            >
+              <Sterren waarde={review.gemiddelde} grootte={16} />
+              <span className="font-semibold text-[#1A1A1A]">
+                {review.gemiddelde.toFixed(1).replace('.', ',')}
+              </span>
+              <span className="text-[#6B7280] underline-offset-4 group-hover:underline">
+                {review.aantal} {review.aantal === 1 ? 'review' : 'reviews'}
+              </span>
+            </a>
+          )}
+
+          {review?.bron === 'ander-product' && (
+            <div className="-mt-1 mb-4">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#4B5563]">
+                <Sterren waarde={review.rating} grootte={16} />
+                <span>
+                  {review.rating === 5 ? 'Vijf sterren' : `${review.rating} sterren`} voor onze{' '}
+                  <Link
+                    href={`/products/${review.productSlug}`}
+                    className="font-medium text-[#2C4A3E] underline underline-offset-4"
+                  >
+                    {review.productNaam}
+                  </Link>
+                </span>
+              </p>
+              <p className="mt-1 text-xs text-[#9CA3AF]">
+                Bij dit product staat nog geen review.{' '}
+                <a href="#reviews" className="underline underline-offset-2">
+                  Lees die review
+                </a>
+              </p>
+            </div>
+          )}
+
           <p className="text-[#6B7280] leading-relaxed mb-8">{product.shortDescription}</p>
 
           <div className="mb-8">

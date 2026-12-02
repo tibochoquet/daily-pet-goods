@@ -10,7 +10,13 @@ import { isSaleActive, sale } from '@/config/sale'
 import { isPreorder, preorderIso, preorderLabel } from '@/lib/preorder'
 import { pricingFor } from '@/lib/sale'
 import { isDbConfigured } from '@/lib/db'
-import { findPublishedReviewsForProduct, type ProductReviews as Reviews } from '@/lib/db/reviews'
+import {
+  findPublishedReviewsElsewhere,
+  findPublishedReviewsForProduct,
+  type ProductReviews as Reviews,
+} from '@/lib/db/reviews'
+import { reviewSamenvatting } from '@/lib/reviews'
+import type { ReviewRow } from '@/lib/db/schema'
 
 /**
  * Reviews komen uit de database, dus de pagina kan niet puur statisch
@@ -107,15 +113,26 @@ export default async function ProductPage({ params }: Props) {
     label: p.color?.label ?? p.name,
     swatch: p.color?.swatch ?? '#E8E2D9',
   }))
-  // Zonder database geen reviews, maar de pagina blijft gewoon werken.
+  /**
+   * Reviews: die van dit product, en de nieuwste over andere producten.
+   *
+   * Zonder database geen reviews, maar de pagina blijft gewoon werken.
+   * De twee queries gaan samen weg; het is één ronde en de pagina staat
+   * toch achter ISR.
+   */
   let reviews: Reviews = { items: [], aantal: 0, gemiddelde: 0 }
+  let elders: ReviewRow[] = []
   if (isDbConfigured()) {
     try {
-      reviews = await findPublishedReviewsForProduct(product.slug)
+      ;[reviews, elders] = await Promise.all([
+        findPublishedReviewsForProduct(product.slug),
+        findPublishedReviewsElsewhere(product.slug),
+      ])
     } catch (err) {
       console.error(`Productpagina ${product.slug}: reviews ophalen mislukt:`, err)
     }
   }
+  const reviewRegel = reviewSamenvatting(reviews, elders)
 
   // Eén variant op voorraad is genoeg om de groep als leverbaar te
   // vermelden; welke maat op is, staat op de pagina zelf.
@@ -184,6 +201,12 @@ export default async function ProductPage({ params }: Props) {
     // aggregateRating of een waarde die afwijkt van wat de bezoeker op
     // de pagina ziet, is voor Google een reden om de hele vermelding te
     // negeren. Daarom komen beide uit dezelfde berekening.
+    //
+    // Let op: alleen `reviews`, nooit `elders`. Die reviews staan wel op
+    // deze pagina, maar gaan over een ander product; ze hier meerekenen
+    // zou sterren in de zoekresultaten zetten die dit product niet
+    // verdiend heeft. Dat is precies het soort vermelding waar Google
+    // een site voor afstraft, en het is tegen de bezoeker gelogen.
     ...(reviews.aantal > 0
       ? {
           aggregateRating: {
@@ -217,8 +240,9 @@ export default async function ProductPage({ params }: Props) {
         saleActive={saleActive}
         preorderDatum={preorderDatum}
         kleuren={kleuren}
+        review={reviewRegel}
       />
-      <ProductReviews {...reviews} />
+      <ProductReviews {...reviews} elders={elders} />
       <RelatedProducts product={product} />
     </>
   )
