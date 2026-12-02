@@ -11,11 +11,11 @@ import { isPreorder, preorderIso, preorderLabel } from '@/lib/preorder'
 import { pricingFor } from '@/lib/sale'
 import { isDbConfigured } from '@/lib/db'
 import {
-  findPublishedReviewsElsewhere,
+  findPublishedReviews,
   findPublishedReviewsForProduct,
   type ProductReviews as Reviews,
 } from '@/lib/db/reviews'
-import { reviewSamenvatting } from '@/lib/reviews'
+import { reviewSamenvatting, reviewsElders, uitgelichteReview } from '@/lib/reviews'
 import type { ReviewRow } from '@/lib/db/schema'
 
 /**
@@ -124,15 +124,28 @@ export default async function ProductPage({ params }: Props) {
   let elders: ReviewRow[] = []
   if (isDbConfigured()) {
     try {
-      ;[reviews, elders] = await Promise.all([
+      const [eigen, alle] = await Promise.all([
         findPublishedReviewsForProduct(product.slug),
-        findPublishedReviewsElsewhere(product.slug),
+        findPublishedReviews(),
       ])
+      reviews = eigen
+      elders = reviewsElders(alle, product.slug)
     } catch (err) {
       console.error(`Productpagina ${product.slug}: reviews ophalen mislukt:`, err)
     }
   }
   const reviewRegel = reviewSamenvatting(reviews, elders)
+  /**
+   * De review die prominent in het infoblok komt te staan: die van dit
+   * product, en anders de nieuwste over een ander product. Niet alleen
+   * sterren maar de tekst zelf, want die overtuigt - en hij staat
+   * hierboven in plaats van onderaan de pagina, waar niemand komt.
+   */
+  const uitgelicht = reviews.items[0]
+    ? uitgelichteReview(reviews.items[0], product.slug)
+    : elders[0]
+      ? uitgelichteReview(elders[0], product.slug)
+      : null
 
   // Eén variant op voorraad is genoeg om de groep als leverbaar te
   // vermelden; welke maat op is, staat op de pagina zelf.
@@ -241,6 +254,7 @@ export default async function ProductPage({ params }: Props) {
         preorderDatum={preorderDatum}
         kleuren={kleuren}
         review={reviewRegel}
+        reviewUitgelicht={uitgelicht}
       />
       <ProductReviews {...reviews} elders={elders} />
       <RelatedProducts product={product} />

@@ -3087,21 +3087,50 @@ export function startingPrice(product: Product): number | null {
  * de breedte van het assortiment moet zien. Dus hooguit één product per
  * soort.
  *
- * De eerste twee volgen de werkelijke verkopen: jassen gaan het hardst,
- * daarna de verhoogde voerbakken. De derde is een keuze en geen cijfer -
- * een derde soort product om de rij te vullen.
+ * Nu staat de rij vol jassen, voor het winterseizoen. Dat wijkt af van
+ * de regel "hooguit één product per soort" hierboven, en dat is bewust:
+ * jassen gaan het hardst en het is december. Zes stuks, zodat het twee
+ * volle rijen van drie zijn, en met hond en kat door elkaar.
+ *
+ * De eerste is de jas met de review: op zijn kaart staat zijn eigen
+ * cijfer, op de andere vijf de verwijzing ernaar. Loopt het seizoen af,
+ * dan is dit de regel om terug te zetten; de rij van ervoor was
+ * ['hondenjas', 'verhoogde-hondenbak', 'dierenharen-verwijderaar-set'].
  *
  * Let op bij het bijwerken: hier is geen cijfer uit te lezen. Het meeste
  * gaat via bol, en van de eigen bestellingen bewaren we alleen het
  * totaalbedrag, geen regels per product. Wil je dit ooit op data kunnen
  * baseren, dan moeten de line items van Stripe mee de database in.
  */
-const BEST_SELLER_SLUGS = ['hondenjas', 'verhoogde-hondenbak', 'dierenharen-verwijderaar-set'] as const
+const BEST_SELLER_SLUGS = [
+  'hondenjas-grijs-rits',
+  'hondenjas',
+  'kattenjas-tuig',
+  'hondenjas-tuig-blauw',
+  'kattenjas',
+  'hondenjas-antraciet',
+] as const
 
 export function getBestSellers(): Product[] {
   return BEST_SELLER_SLUGS.map((slug) => products.find((p) => p.slug === slug)).filter(
     (p): p is Product => Boolean(p)
   )
+}
+
+/**
+ * De productfamilie: de categorie zonder het dier ervoor.
+ *
+ * 'dog-clothing' en 'cat-clothing' worden samen 'clothing', 'dog-travel'
+ * en 'pet-travel' samen 'travel', en zo verder. Hiermee kan een review
+ * over een hondenjas ook op de kaart van een kattenjas staan, zonder
+ * dat er ergens een lijst van jasjes bijgehouden moet worden die bij
+ * elk nieuw product weer vergeten wordt.
+ *
+ * Het is dus bewust grover dan de categorie zelf: niet "waar hoort dit
+ * in de winkel" maar "gaat dit over hetzelfde soort spul".
+ */
+export function productFamilie(category: ProductCategory): string {
+  return category.replace(/^(dog|cat|pet)-/, '')
 }
 
 export function getCategoryBySlug(slug: string): Category | undefined {

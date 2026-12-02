@@ -5,6 +5,7 @@ import BestSellers from '@/components/home/BestSellers'
 import SaleDeals from '@/components/sale/SaleDeals'
 import EditorialBanner from '@/components/home/EditorialBanner'
 import CustomerReviews from '@/components/home/CustomerReviews'
+import HomeReviews from '@/components/home/HomeReviews'
 import FAQ from '@/components/home/FAQ'
 import NewsletterSignup from '@/components/home/NewsletterSignup'
 import { isSaleActive, sale, saleEndLabel, saleTierLabel } from '@/config/sale'
@@ -68,6 +69,10 @@ export default function HomePage() {
       <Hero />
       <FeaturedCategories />
       {saleActive ? <SaleDeals /> : <BestSellers />}
+      {/* Direct onder de producten: wie net een rij jassen heeft gezien,
+          leest hier wat een koper ervan vond. Onderaan de pagina zou hij
+          er nooit komen. */}
+      <HomeReviews />
       <EditorialBanner />
       <CustomerReviews />
       <FAQ />

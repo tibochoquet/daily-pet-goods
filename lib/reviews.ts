@@ -40,6 +40,23 @@ export const MAX_TEXT_LENGTH = 2000
 export const REVIEW_SPOTLIGHT_MAX = 2
 
 /**
+ * Hoeveel gepubliceerde reviews we in één keer uit de database halen
+ * voor de kaarten, de homepage en de verwijzingen tussen producten.
+ *
+ * Eén query per render, gedeeld door alle productkaarten op een pagina;
+ * zonder die grens zou een kaart de hele tabel lezen. Nieuwste eerst,
+ * dus wat erbuiten valt is het oudste.
+ *
+ * Het gemiddelde bij een product op de productpagina komt hier NIET
+ * uit: dat heeft zijn eigen query zonder grens, want dat cijfer staat
+ * ook in de structured data en moet exact zijn. Op een kaart kan het
+ * cijfer dus pas gaan afwijken zodra er meer dan dit aantal reviews
+ * gepubliceerd is - dan verdient een kaart een eigen query of een
+ * voorberekende kolom.
+ */
+export const REVIEW_SCAN_MAX = 200
+
+/**
  * Wat er in het productinfoblok bij de prijs komt te staan.
  *
  * Twee gevallen, en het verschil is geen opmaak maar een bewering:
@@ -79,5 +96,94 @@ export function reviewSamenvatting(
     rating: nieuwste.rating,
     productNaam: nieuwste.productName,
     productSlug: nieuwste.productSlug,
+  }
+}
+
+/**
+ * De reviews die over ándere producten gaan dan dit, nieuwste eerst.
+ *
+ * Pure selectie over de lijst die al opgehaald is, zodat elke
+ * productkaart op een pagina dezelfde query deelt. De lijst komt al
+ * gesorteerd uit de database; hier wordt niet opnieuw gesorteerd, want
+ * sorteren op cijfer zou hier een etalage van alleen de vriendelijkste
+ * reviews van maken.
+ */
+export function reviewsElders<T extends { productSlug: string }>(
+  alle: readonly T[],
+  productSlug: string,
+  max: number = REVIEW_SPOTLIGHT_MAX
+): T[] {
+  return alle.filter((r) => r.productSlug !== productSlug).slice(0, max)
+}
+
+/**
+ * Aantal en gemiddelde van één product, gerekend over een lijst die al
+ * opgehaald is.
+ *
+ * Voor de productkaarten. Op de productpagina zelf wordt dit met een
+ * eigen query gedaan - zie REVIEW_SCAN_MAX voor waarom dat verschil er
+ * is. Dezelfde afronding als daar: op één decimaal, elke review even
+ * zwaar.
+ */
+export function reviewCijfer<T extends { productSlug: string; rating: number }>(
+  alle: readonly T[],
+  productSlug: string
+): { aantal: number; gemiddelde: number } {
+  const eigen = alle.filter((r) => r.productSlug === productSlug)
+  if (eigen.length === 0) return { aantal: 0, gemiddelde: 0 }
+  const som = eigen.reduce((t, r) => t + r.rating, 0)
+  return { aantal: eigen.length, gemiddelde: Math.round((som / eigen.length) * 10) / 10 }
+}
+
+/**
+ * Eén review, klaar om te tonen.
+ *
+ * De datum gaat als tekst mee in plaats van als Date, net als de
+ * pre-orderdatum: anders bepaalt de klok van de bezoeker welke maand
+ * er staat en wijkt wat React rendert af van de HTML die hij kreeg.
+ *
+ * `overProduct` is null als de review over het product gaat dat je
+ * bekijkt. Staat er wel iets in, dan MOET dat in beeld komen - anders
+ * leest een review over een jas als een oordeel over een voerbak.
+ */
+export interface UitgelichteReview {
+  rating: number
+  tekst: string
+  naam: string
+  datum: string
+  geverifieerd: boolean
+  overProduct: { naam: string; slug: string } | null
+}
+
+/**
+ * Maakt van een databaserij de review zoals hij op de pagina komt.
+ *
+ * `huidigeSlug` bepaalt of de productnaam erbij hoort: bij het product
+ * zelf is die naam ruis, bij een ander product is het precies wat de
+ * bezoeker moet weten.
+ */
+export function uitgelichteReview<
+  T extends {
+    rating: number
+    text: string
+    name: string
+    createdAt: Date
+    verified: boolean
+    productName: string
+    productSlug: string
+  },
+>(r: T, huidigeSlug: string | null): UitgelichteReview {
+  return {
+    rating: r.rating,
+    tekst: r.text,
+    naam: r.name,
+    datum: new Intl.DateTimeFormat('nl-NL', {
+      timeZone: 'Europe/Amsterdam',
+      month: 'long',
+      year: 'numeric',
+    }).format(r.createdAt),
+    geverifieerd: r.verified,
+    overProduct:
+      r.productSlug === huidigeSlug ? null : { naam: r.productName, slug: r.productSlug },
   }
 }

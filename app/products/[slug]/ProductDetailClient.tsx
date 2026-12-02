@@ -12,7 +12,7 @@ import { pricingFor } from '@/lib/sale'
 import { sale, saleTierLabel } from '@/config/sale'
 import SaleBadge from '@/components/sale/SaleBadge'
 import Sterren from '@/components/shop/Sterren'
-import type { ReviewSamenvatting } from '@/lib/reviews'
+import type { ReviewSamenvatting, UitgelichteReview } from '@/lib/reviews'
 
 type MediaItem =
   | { type: 'video'; src: string; alt: string }
@@ -44,12 +44,14 @@ export default function ProductDetailClient({
   preorderDatum = null,
   kleuren = [],
   review = null,
+  reviewUitgelicht = null,
 }: {
   product: Product
   saleActive: boolean
   preorderDatum?: string | null
   kleuren?: KleurKeuze[]
   review?: ReviewSamenvatting | null
+  reviewUitgelicht?: UitgelichteReview | null
 }) {
   const geheugen = useSizeMemory()
   /**
@@ -508,6 +510,52 @@ export default function ProductDetailClient({
               Betalen via iDEAL, creditcard, Bancontact, Klarna en meer.
             </p>
           </div>
+
+          {/* De review zelf, en niet alleen sterren.
+              Hij staat hier en niet alleen onderaan de pagina, omdat
+              daar niemand komt: dit is de laatste plek voordat iemand
+              besluit of hij op de knop drukt. De tekst is op vier
+              regels afgekapt zodat het blok de pagina niet overneemt;
+              de hele review staat onderaan. */}
+          {reviewUitgelicht && (
+            <div className="mb-10 rounded-2xl border border-[#E8E2D9] bg-[#F3EDE3] p-5">
+              <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Sterren waarde={reviewUitgelicht.rating} grootte={17} />
+                {reviewUitgelicht.geverifieerd && (
+                  <span className="rounded-full bg-[#2C4A3E]/10 px-2 py-0.5 text-[11px] font-medium text-[#2C4A3E]">
+                    Geverifieerde koper
+                  </span>
+                )}
+              </div>
+
+              <p className="font-serif text-[15px] leading-relaxed text-[#1A1A1A] line-clamp-4">
+                &ldquo;{reviewUitgelicht.tekst}&rdquo;
+              </p>
+
+              <p className="mt-3 text-xs text-[#6B7280]">
+                {reviewUitgelicht.naam} &middot; {reviewUitgelicht.datum}
+                {reviewUitgelicht.overProduct && (
+                  <>
+                    {' '}
+                    &middot; over onze{' '}
+                    <Link
+                      href={`/products/${reviewUitgelicht.overProduct.slug}`}
+                      className="font-medium text-[#2C4A3E] underline underline-offset-2"
+                    >
+                      {reviewUitgelicht.overProduct.naam}
+                    </Link>
+                  </>
+                )}
+              </p>
+
+              <a
+                href="#reviews"
+                className="mt-3 inline-block text-xs font-medium text-[#2C4A3E] underline underline-offset-4"
+              >
+                {reviewUitgelicht.overProduct ? 'Lees de hele review' : 'Lees alle reviews'}
+              </a>
+            </div>
+          )}
 
           {/* Description */}
           <div className="mb-8 pt-8 border-t border-[#E8E2D9]">

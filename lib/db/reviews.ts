@@ -1,7 +1,8 @@
-import { and, desc, eq, ne } from 'drizzle-orm'
-import { getDb } from './index'
+import { cache } from 'react'
+import { and, desc, eq } from 'drizzle-orm'
+import { getDb, isDbConfigured } from './index'
 import { orders, reviews, type ReviewRow } from './schema'
-import { REVIEW_SPOTLIGHT_MAX, type ReviewStatus } from '../reviews'
+import { REVIEW_SCAN_MAX, type ReviewStatus } from '../reviews'
 
 /**
  * Opslag van reviews. Elke inzending komt binnen als `pending` en wordt
@@ -138,30 +139,34 @@ export async function findPublishedReviewsForProduct(productSlug: string): Promi
 }
 
 /**
- * Gepubliceerde reviews die over ándere producten gaan, nieuwste eerst.
+ * Alle gepubliceerde reviews, nieuwste eerst, tot REVIEW_SCAN_MAX.
  *
- * Hiermee staat een review ook op de pagina's van producten die er zelf
- * nog geen hebben. Dat mag, maar alleen met de productnaam erbij: een
- * review over een hondenjas onder een voerbak zetten zonder te zeggen
- * waar hij over gaat, is misleidend - en dat is precies wat de ACM een
- * verkoper verbiedt.
+ * Met React's `cache` eromheen: op een overzichtspagina staan tientallen
+ * productkaarten die allemaal dezelfde review willen tonen, en zonder
+ * dit zou dat tientallen keren dezelfde query zijn. Nu is het er één per
+ * render, en de kaarten rekenen de rest zelf uit met de functies in
+ * lib/reviews.ts.
  *
- * Deze rijen gaan daarom nooit het gemiddelde van dit product in, en
- * nooit de structured data. Zie app/products/[slug]/page.tsx.
- *
- * Sorteren op datum en niet op cijfer, zodat dit geen etalage van
- * alleen de vriendelijkste reviews wordt. De index op
- * (status, created_at) is hier precies voor.
+ * Alleen `published`: wat op beoordeling wacht of is afgewezen komt de
+ * site niet op.
  */
-export async function findPublishedReviewsElsewhere(
-  productSlug: string,
-  limiet: number = REVIEW_SPOTLIGHT_MAX
-): Promise<ReviewRow[]> {
-  const db = getDb()
-  return db
-    .select()
-    .from(reviews)
-    .where(and(eq(reviews.status, 'published'), ne(reviews.productSlug, productSlug)))
-    .orderBy(desc(reviews.createdAt))
-    .limit(limiet)
-}
+export const findPublishedReviews = cache(async (): Promise<ReviewRow[]> => {
+  // Zonder database geen reviews, en een database die even niet
+  // meewerkt levert hier een lege lijst op in plaats van een fout. Deze
+  // lijst hangt onder productkaarten op bijna elke pagina van de
+  // winkel; een review is mooi, maar hij mag nooit de reden zijn dat
+  // iemand geen jas kan kopen.
+  if (!isDbConfigured()) return []
+  try {
+    const db = getDb()
+    return await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.status, 'published'))
+      .orderBy(desc(reviews.createdAt))
+      .limit(REVIEW_SCAN_MAX)
+  } catch (err) {
+    console.error('Reviews ophalen mislukt:', err)
+    return []
+  }
+})
