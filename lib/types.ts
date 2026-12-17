@@ -148,6 +148,26 @@ export interface Product {
    * zoals hiervoor.
    */
   manufacturer?: string
+  /**
+   * Kleine uitsnede van de hoofdfoto, voor rijtjes miniaturen.
+   *
+   * Nodig omdat de beeldoptimalisatie uit staat (zie next.config.ts):
+   * zonder dit zou een rij van vierendertig miniaturen van 56 pixels
+   * vierendertig foto's van 1024 pixels downloaden.
+   */
+  miniatuur?: string
+  /**
+   * Toont bovenaan de pagina een rijtje miniaturen van de andere
+   * producten uit dezelfde categorie.
+   *
+   * Voor een artikel dat in tientallen ontwerpen bestaat - de metalen
+   * wandborden - want dan is "welke rassen hebben jullie nog meer" de
+   * eerste vraag van de bezoeker. Bij een categorie waar de producten
+   * echt van elkaar verschillen, zoals de voerbakken, zou zo'n rijtje
+   * alleen maar afleiden; die houden het aan "Anderen keken ook naar"
+   * onderaan.
+   */
+  toonAndereOntwerpen?: boolean
   variants: ProductVariant[]
 }
 

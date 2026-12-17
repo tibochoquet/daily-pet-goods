@@ -6,6 +6,7 @@ import SaleDeals from '@/components/sale/SaleDeals'
 import EditorialBanner from '@/components/home/EditorialBanner'
 import CustomerReviews from '@/components/home/CustomerReviews'
 import HomeReviews from '@/components/home/HomeReviews'
+import Wandborden from '@/components/home/Wandborden'
 import FAQ from '@/components/home/FAQ'
 import NewsletterSignup from '@/components/home/NewsletterSignup'
 import { isSaleActive, sale, saleEndLabel, saleTierLabel } from '@/config/sale'
@@ -73,6 +74,9 @@ export default function HomePage() {
           leest hier wat een koper ervan vond. Onderaan de pagina zou hij
           er nooit komen. */}
       <HomeReviews />
+      {/* Na de bestsellers en de review, want dit is een nieuw soort
+          product en geen vervanger van de rij die het hardst verkoopt. */}
+      <Wandborden />
       <EditorialBanner />
       <CustomerReviews />
       <FAQ />

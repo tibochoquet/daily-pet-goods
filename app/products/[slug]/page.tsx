@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { colorSiblings, products } from '@/lib/products'
+import { andereOntwerpen, colorSiblings, products } from '@/lib/products'
 import ProductDetailClient from './ProductDetailClient'
 import JsonLd from '@/components/JsonLd'
 import ProductReviews from '@/components/shop/ProductReviews'
@@ -112,6 +112,17 @@ export default async function ProductPage({ params }: Props) {
     slug: p.slug,
     label: p.color?.label ?? p.name,
     swatch: p.color?.swatch ?? '#E8E2D9',
+  }))
+  /**
+   * De andere ontwerpen van hetzelfde artikel, als rijtje miniaturen
+   * voor bovenaan de pagina. Alleen wat dat rijtje nodig heeft: anders
+   * gaat de volledige productdata van vierendertig andere borden mee de
+   * browser in, voor zes regels tekst en een plaatje.
+   */
+  const ontwerpen = andereOntwerpen(product).map((p) => ({
+    slug: p.slug,
+    naam: p.name,
+    foto: p.miniatuur ?? p.variants[0].image,
   }))
   /**
    * Reviews: die van dit product, en de nieuwste over andere producten.
@@ -259,6 +270,7 @@ export default async function ProductPage({ params }: Props) {
         saleActive={saleActive}
         preorderDatum={preorderDatum}
         kleuren={kleuren}
+        ontwerpen={ontwerpen}
         review={reviewRegel}
         reviewUitgelicht={uitgelicht}
       />

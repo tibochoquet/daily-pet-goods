@@ -210,6 +210,11 @@ export const wandborden: Product[] = RIJEN.map((rij) => ({
   // het gewone beige zouden dat vier witte vlekken zijn.
   fotoAchtergrond: 'wit',
   manufacturer: FABRIKANT,
+  miniatuur: `/assets/products/${rij.slug}/thumb.jpg`,
+  // Zesenveertig borden die alleen in hun ras verschillen: "staat mijn
+  // ras erbij" is hier de eerste vraag, dus die hoort boven de knop en
+  // niet onderaan de pagina.
+  toonAndereOntwerpen: true,
   variantTitle: 'Aantal',
   variants: varianten(rij),
 }))

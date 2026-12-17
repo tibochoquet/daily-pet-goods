@@ -3195,6 +3195,23 @@ export function productFamilie(category: ProductCategory): string {
   return category.replace(/^(dog|cat|pet)-/, '')
 }
 
+/**
+ * De andere ontwerpen van hetzelfde artikel: de rest van de categorie,
+ * zonder het product zelf, in de volgorde van de catalogus.
+ *
+ * Alleen voor producten die er zelf om vragen met `toonAndereOntwerpen`;
+ * bij de rest blijft dit leeg. Zie de toelichting bij dat veld in
+ * lib/types.ts.
+ *
+ * Dat het per categorie gaat, betekent ook per diersoort: onder een
+ * hondenbord staan de andere hondenrassen en niet de katten. Wie een
+ * bord voor zijn hond zoekt, heeft aan een Ragdoll niets.
+ */
+export function andereOntwerpen(product: Product): Product[] {
+  if (!product.toonAndereOntwerpen) return []
+  return products.filter((p) => p.category === product.category && p.slug !== product.slug)
+}
+
 export function getCategoryBySlug(slug: string): Category | undefined {
   return categories.find((c) => c.slug === slug)
 }

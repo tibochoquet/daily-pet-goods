@@ -38,11 +38,19 @@ export interface KleurKeuze {
  * reviews staan in de database; welk van de twee gevallen het is, is in
  * lib/reviews.ts beslist en niet hier.
  */
+/** Eén ander ontwerp van hetzelfde artikel, voor het rijtje miniaturen. */
+interface OntwerpKeuze {
+  slug: string
+  naam: string
+  foto: string
+}
+
 export default function ProductDetailClient({
   product,
   saleActive,
   preorderDatum = null,
   kleuren = [],
+  ontwerpen = [],
   review = null,
   reviewUitgelicht = null,
 }: {
@@ -50,6 +58,7 @@ export default function ProductDetailClient({
   saleActive: boolean
   preorderDatum?: string | null
   kleuren?: KleurKeuze[]
+  ontwerpen?: OntwerpKeuze[]
   review?: ReviewSamenvatting | null
   reviewUitgelicht?: UitgelichteReview | null
 }) {
@@ -387,6 +396,38 @@ export default function ProductDetailClient({
                     </Link>
                   )
                 })}
+              </div>
+            </div>
+          )}
+
+          {/* De andere ontwerpen van hetzelfde artikel. Boven de knop en
+              niet onderaan de pagina: bij een bord dat in tientallen
+              rassen bestaat, is "staat mijn ras erbij" de eerste vraag,
+              en wie die vraag onderaan pas beantwoord ziet, is al weg.
+
+              Eén rij die opzij scrollt in plaats van een raster, zodat
+              vierendertig miniaturen de knop niet van het scherm duwen.
+              De miniaturen zijn aparte kleine bestanden; zie het veld
+              `miniatuur` in lib/types.ts. */}
+          {ontwerpen.length > 0 && (
+            <div className="mb-6">
+              <p className="mb-3 text-sm font-medium text-[#1A1A1A]">
+                Ook in{' '}
+                <span className="font-normal text-[#6B7280]">
+                  {ontwerpen.length} {ontwerpen.length === 1 ? 'ander ontwerp' : 'andere ontwerpen'}
+                </span>
+              </p>
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {ontwerpen.map((o) => (
+                  <Link
+                    key={o.slug}
+                    href={`/products/${o.slug}`}
+                    title={o.naam}
+                    className="group/ontwerp relative block h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E8E2D9] bg-[#FAFAF7] transition-colors hover:border-[#2C4A3E]"
+                  >
+                    <Image src={o.foto} alt={o.naam} fill className="object-contain" sizes="56px" />
+                  </Link>
+                ))}
               </div>
             </div>
           )}
