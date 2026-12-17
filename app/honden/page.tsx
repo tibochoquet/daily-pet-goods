@@ -133,25 +133,23 @@ export default function HondenPage() {
           products: getProductsByCategory('dog-clothing'),
         },
         {
-          id: 'verzorging',
-          navLabel: 'Verzorging',
-          breadcrumbLabel: 'Verzorging',
+          id: 'wandborden',
+          navLabel: 'Metalen wandborden',
+          breadcrumbLabel: 'Metalen wandborden',
           hero: {
-            eyebrow: 'Na de wandeling',
-            title: 'Haren op de bank horen erbij',
+            eyebrow: 'Aan de muur',
+            title: 'Zonder hond is het maar een huis',
             description:
-              'Een driedelige set tegen losse haren: een borstelhandschoen voor de vacht, een haarverwijderaar voor tapijt en bank, en een textielhandschoen voor je kleding en de autostoelen.',
+              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen, en voordeliger als je er twee neemt.',
             ctaLabel: 'Bekijk de collectie',
-            ctaHref: '/honden#verzorging',
-            image: '/assets/products/dierenharen-verwijderaar-set/img_1.jpg',
-            imageAlt: 'De drie delen van de haarverwijderaar-set bij een liggende hond',
-            tags: [
-              { label: 'Verwijderaar Set 3-delig', price: 29.99, href: '/products/dierenharen-verwijderaar-set', top: '70%', left: '48%' },
-            ],
+            ctaHref: '/honden#wandborden',
+            // Een bordfoto als sectiebeeld. Hij wordt hier naar 16:9
+            // bijgesneden en gaat half onder de donkere laag, dus dit is
+            // de plek voor een echte sfeerfoto zodra die er is.
+            image: '/assets/products/metalen-tekstbord-shih-tzu-liggend/img_1.jpg',
+            imageAlt: 'Metalen wandbord met een Shih Tzu en een Engelse tekst',
           },
-          // Eén set voor hond en kat; de losse verwijderaar en de aparte
-          // honden- en kattenversies zijn uit het assortiment.
-          products: [...getProductsByCategory('dog-care'), ...getProductsByCategory('pet-care')],
+          products: getProductsByCategory('dog-decor'),
         },
       ]}
     />

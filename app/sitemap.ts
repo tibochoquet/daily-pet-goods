@@ -37,7 +37,7 @@ import { SITE_URL } from '@/lib/business'
  * De offset staat er expliciet in: "2026-12-02" zonder offset leest Node
  * als UTC, en dan is het hier al de dag ervoor.
  */
-const CONTENT_UPDATED = new Date('2026-12-02T00:00:00+01:00')
+const CONTENT_UPDATED = new Date('2026-12-17T00:00:00+01:00')
 
 /**
  * Only real, indexable content routes go here. Legal pages are deliberately

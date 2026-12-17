@@ -53,6 +53,17 @@ async function kaartReview(product: Product) {
 
 export default async function ProductCard({ product }: ProductCardProps) {
   const review = await kaartReview(product)
+  /**
+   * Een foto die zelf al een witte rand heeft, krijgt een witte
+   * achtergrond en wordt niet bijgesneden.
+   *
+   * De metalen wandborden hebben zuiver witte hoeken en ophanggaatjes:
+   * op het gewone beige zijn dat vier witte vlekken. En `object-cover`
+   * zou bij het ene liggende bord de tekst van de zijkanten afsnijden,
+   * terwijl `object-contain` bij een vierkante foto in een vierkant vak
+   * precies hetzelfde oplevert als cover.
+   */
+  const witteFoto = product.fotoAchtergrond === 'wit'
   const cover = product.variants[0]
   const price = startingPrice(product)
   const pricing = pricingFor(price)
@@ -75,12 +86,18 @@ export default async function ProductCard({ product }: ProductCardProps) {
   return (
     <Link href={`/products/${product.slug}`} className="group block">
       {/* Image */}
-      <div className="relative aspect-square bg-[#F3EDE3] overflow-hidden rounded-2xl mb-4">
+      <div
+        className={`relative aspect-square overflow-hidden rounded-2xl mb-4 ${
+          witteFoto ? 'bg-[#FAFAF7]' : 'bg-[#F3EDE3]'
+        }`}
+      >
         <Image
           src={cover.image}
           alt={product.name}
           fill
-          className="object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+          className={`group-hover:scale-[1.03] transition-transform duration-700 ease-out ${
+            witteFoto ? 'object-contain' : 'object-cover'
+          }`}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
         />
         {badge && (

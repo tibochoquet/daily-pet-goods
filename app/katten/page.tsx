@@ -89,7 +89,6 @@ export default function KattenPage() {
             image: '/assets/products/9300000390727042/img_7.jpg',
             imageAlt: 'Kat ligt in een grijze kattentunnel met kussen in de woonkamer',
             tags: [
-              { label: 'Kattentunnel met Kussen', price: 34.99, href: '/products/kattentunnel', top: '72%', left: '48%' },
             ],
           },
           products: getProductsByCategory('cat-play'),
@@ -112,25 +111,21 @@ export default function KattenPage() {
           products: getProductsByCategory('pet-travel'),
         },
         {
-          id: 'verzorging',
-          navLabel: 'Verzorging',
-          breadcrumbLabel: 'Verzorging',
+          id: 'wandborden',
+          navLabel: 'Metalen wandborden',
+          breadcrumbLabel: 'Metalen wandborden',
           hero: {
-            eyebrow: 'Kattenharen, overal',
-            title: 'Weg met haren op de bank',
+            eyebrow: 'Aan de muur',
+            title: 'Een kat kijkt er anders tegenaan',
             description:
-              'Een driedelige set tegen losse haren: een borstelhandschoen voor de vacht, een haarverwijderaar voor tapijt en bank, en een textielhandschoen voor je kleding en de autostoelen.',
+              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen, en voordeliger als je er twee neemt.',
             ctaLabel: 'Bekijk de collectie',
-            ctaHref: '/katten#verzorging',
-            image: '/assets/products/dierenharen-verwijderaar-set/img_8.jpg',
-            imageAlt: 'De haarverwijderaar trekt losse haren van een stoffen bank',
-            tags: [
-              { label: 'Verwijderaar Set 3-delig', price: 29.99, href: '/products/dierenharen-verwijderaar-set', top: '70%', left: '45%' },
-            ],
+            ctaHref: '/katten#wandborden',
+            // Zie /honden: ook hier staat voorlopig een bordfoto.
+            image: '/assets/products/metalen-tekstbord-maine-coon/img_1.jpg',
+            imageAlt: 'Metalen wandbord met een Maine Coon en een Engelse tekst',
           },
-          // Eén set voor hond en kat; de losse verwijderaar en de aparte
-          // honden- en kattenversies zijn uit het assortiment.
-          products: [...getProductsByCategory('cat-care'), ...getProductsByCategory('pet-care')],
+          products: getProductsByCategory('cat-decor'),
         },
       ]}
     />

@@ -1,4 +1,5 @@
 import type { Product, Category, ProductCategory, ProductVariant } from './types'
+import { wandborden } from './wandborden'
 
 /**
  * Product data mirrored from the Daily Lifegoods bol.com listings.
@@ -9,7 +10,12 @@ import type { Product, Category, ProductCategory, ProductVariant } from './types
  *    has no size attribute the distinguishing dimension or colour is used.
  *  - Prices are the live per-variant bol prices, not the family low price.
  */
-export const products: Product[] = [
+/**
+ * De producten zoals ze hier staan opgeschreven. Niet rechtstreeks
+ * gebruiken: `products` hieronder is de lijst die de winkel toont, en
+ * die laat concepten weg.
+ */
+const opgeschrevenProducten: Product[] = [
   {
     slug: "verhoogde-hondenbak",
     name: "Verhoogde Hondenbak",
@@ -93,6 +99,11 @@ export const products: Product[] = [
    */
   {
     slug: "verhoogde-voerbak-bamboe-hond",
+    // Uit het assortiment per 17 december 2026. Blijft hier staan en gaat niet weg: het product is
+    // verkocht, en lib/orderEmailData.ts zoekt de regels van een oude
+    // bestelling hierin op. Weghalen betekent een bestelbevestiging
+    // zonder productnaam. De oude URL wijst door; zie next.config.ts.
+    published: false,
     name: "Verhoogde Hondenvoerbak Bamboe",
     category: "dog-feeding",
     description: "Een handgemaakte voerbakstandaard van onbehandeld bamboe met twee uitneembare RVS bakjes. Het blad staat schuin naar voren: de voorkant is 10 cm hoog en de achterkant 12 cm, zodat de bakjes naar je hond toe kantelen. Door de lage standaard hoeft een kleine hond niet diep te bukken bij het eten. Het blad meet 34,5 bij 16 cm en de twee bakjes zijn 14 cm in doorsnee en 4 cm diep, goed voor 250 ml per bakje. Het bamboe is niet gelakt en de poten zijn met de hand vastgeschroefd. Er zitten een kruiskopsleutel en zelfklevende viltjes bij, zodat je de poten los kunt draaien en de vloer kunt beschermen tegen krassen.",
@@ -264,6 +275,11 @@ export const products: Product[] = [
   },
   {
     slug: "verhoogde-voerbak-bamboe-kat",
+    // Uit het assortiment per 17 december 2026. Blijft hier staan en gaat niet weg: het product is
+    // verkocht, en lib/orderEmailData.ts zoekt de regels van een oude
+    // bestelling hierin op. Weghalen betekent een bestelbevestiging
+    // zonder productnaam. De oude URL wijst door; zie next.config.ts.
+    published: false,
     name: "Verhoogde Kattenvoerbak Bamboe",
     category: "cat-feeding",
     description: "Een handgemaakte voerbakstandaard van onbehandeld bamboe met twee uitneembare RVS bakjes. Het blad staat schuin naar voren: de voorkant is 10 cm hoog en de achterkant 12 cm, zodat de bakjes naar je kat toe kantelen. Verhoogd, dus je kat hoeft minder diep te bukken bij het eten. Het blad meet 34,5 bij 16 cm en de twee bakjes zijn 14 cm in doorsnee en 4 cm diep, goed voor 250 ml per bakje. Het bamboe is niet gelakt en de poten zijn met de hand vastgeschroefd. Er zitten een kruiskopsleutel en zelfklevende viltjes bij, zodat je de poten los kunt draaien en de vloer kunt beschermen tegen krassen.",
@@ -1020,6 +1036,11 @@ export const products: Product[] = [
    */
   {
     slug: "dierenharen-verwijderaar-set",
+    // Uit het assortiment per 17 december 2026. Blijft hier staan en gaat niet weg: het product is
+    // verkocht, en lib/orderEmailData.ts zoekt de regels van een oude
+    // bestelling hierin op. Weghalen betekent een bestelbevestiging
+    // zonder productnaam. De oude URL wijst door; zie next.config.ts.
+    published: false,
     name: "Dierenharen Verwijderaar Set 3-delig",
     category: "pet-care",
     description: "Drie stuks tegen losse haren: in de vacht, op de bank en op je kleding. De borstelhandschoen van 14,5 bij 23 cm heeft aan de voorkant 259 zachte siliconen noppen waar de losse haren tussen blijven hangen terwijl je je hond of kat aait; de achterkant is van ademend mesh met een elastische polsband. De haarverwijderaar van 12,4 bij 14,7 cm heeft fijne noppen aan de voorkant en drie getande strips aan de achterkant, en trek je over tapijt, bank en kleding, waarna de haren zich voor de kop verzamelen. De textielhandschoen van 16,5 bij 21 cm schuif je over je hand; de grijze stof aan de achterkant vangt de haren van de bank, kleding, de mand en de autostoel. Alle drie zijn ze herbruikbaar, en de borstelhandschoen kan in de machine of met de hand gewassen worden.",
@@ -1081,6 +1102,11 @@ export const products: Product[] = [
   },
   {
     slug: "kattentunnel",
+    // Uit het assortiment per 17 december 2026. Blijft hier staan en gaat niet weg: het product is
+    // verkocht, en lib/orderEmailData.ts zoekt de regels van een oude
+    // bestelling hierin op. Weghalen betekent een bestelbevestiging
+    // zonder productnaam. De oude URL wijst door; zie next.config.ts.
+    published: false,
     name: "Kattentunnel met Kussen",
     category: "cat-play",
     description: "Geef je kat een heerlijke plek om te spelen, verstoppen en ontspannen met deze grijze kattentunnel van 95 cm. De tunnel combineert een speelplek met een comfortabel kussen, waardoor je kat zowel actief bezig kan zijn als kan uitrusten. Met een lengte van 95 cm is de tunnel ruim genoeg om doorheen te kruipen en zich in te verstoppen. Het meegeleverde kussen maakt de tunnel daarnaast geschikt als rustplek. De grijze uitvoering past gemakkelijk in verschillende interieurstijlen.",
@@ -2972,6 +2998,28 @@ export const products: Product[] = [
   },
 ]
 
+/**
+ * De producten die in de winkel staan.
+ *
+ * De wandborden staan in een eigen bestand omdat het er zesenveertig
+ * zijn die alleen in hun foto en hun tekst verschillen; zie
+ * lib/wandborden.ts.
+ *
+ * Concepten (`published: false`) vallen hier weg, en daarmee overal:
+ * overzichten, productpagina's, sitemap, gerelateerde producten en de
+ * checkout lezen allemaal uit deze lijst. Eén filter in plaats van een
+ * controle op elke plek, want zo'n controle wordt bij de volgende
+ * nieuwe pagina vergeten - en dan staat een concept stilletjes te koop.
+ *
+ * Let op bij het terugzetten van een product naar concept: een product
+ * dat ooit verkocht is, hoort hier te blijven staan. lib/orderEmailData.ts
+ * zoekt de regels van een bestelling hierin op, en een weggehaald
+ * product betekent een bestelbevestiging zonder productnaam.
+ */
+export const products: Product[] = [...opgeschrevenProducten, ...wandborden].filter(
+  (p) => p.published !== false
+)
+
 export const categories: Category[] = [
   {
     id: 'dog-feeding',
@@ -3056,6 +3104,20 @@ export const categories: Category[] = [
     slug: 'pet-care',
     description: 'Praktische hulp tegen losse haren op de bank, in de auto en op je kleding.',
     image: '/assets/products/dierenharen-verwijderaar-set/img_1.jpg',
+  },
+  {
+    id: 'dog-decor',
+    name: 'Metalen wandborden hond',
+    slug: 'dog-signs',
+    description: 'Metalen tekstborden in vintage stijl, per hondenras, met een Engelse tekst.',
+    image: '/assets/products/metalen-tekstbord-border-collie/img_1.jpg',
+  },
+  {
+    id: 'cat-decor',
+    name: 'Metalen wandborden kat',
+    slug: 'cat-signs',
+    description: 'Metalen tekstborden in vintage stijl, per kattenras, met een Engelse tekst.',
+    image: '/assets/products/metalen-tekstbord-maine-coon/img_1.jpg',
   },
 ]
 

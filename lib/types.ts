@@ -111,6 +111,43 @@ export interface Product {
    * tegenhoudt.
    */
   shipsFrom?: string
+  /**
+   * Concept of niet. Ontbreekt dit veld, dan staat het product gewoon in
+   * de winkel - zo blijft alles wat er al was ongewijzigd.
+   *
+   * `false` haalt het product uit `products` in lib/products.ts, en
+   * daarmee in één klap overal: geen kaart, geen eigen pagina (dus een
+   * 404 in plaats van een stille pagina), niet in de sitemap, niet in
+   * "anderen keken ook naar", en niet af te rekenen - `getVariantById`
+   * vindt de varianten dan ook niet meer. Dat laatste is het punt: een
+   * product dat nog niet af is, mag ook niet via een directe POST naar
+   * de checkout te koop zijn.
+   */
+  published?: boolean
+  /**
+   * De kleur achter de productfoto's, op de kaart en in de galerij.
+   *
+   * Standaard het warme beige van de rest van de winkel. 'wit' is voor
+   * foto's die zelf al een witte rand hebben - de metalen wandborden
+   * hebben zuiver witte hoeken en ophanggaatjes, en die vallen op beige
+   * op als witte vlekken.
+   *
+   * 'wit' tekent de paginakleur #FAFAF7 en niet #FFFFFF. Tegen zuiver
+   * wit zou bij het ene liggende bord de witte balk boven en onder de
+   * foto juist weer een zichtbaar blok worden; tegen de paginakleur
+   * verdwijnt die, en het verschil met het wit van de foto zelf is te
+   * klein om te zien.
+   */
+  fotoAchtergrond?: 'beige' | 'wit'
+  /**
+   * De fabrikant, als die een andere partij is dan de winkel zelf. Gaat
+   * alleen mee in de structured data (schema.org `manufacturer`) en komt
+   * niet op de pagina te staan.
+   *
+   * Zonder dit veld noemt de structured data alleen `brand`, precies
+   * zoals hiervoor.
+   */
+  manufacturer?: string
   variants: ProductVariant[]
 }
 
@@ -132,6 +169,12 @@ export type ProductCategory =
   | 'pet-care'
   /** Draagtassen en vervoer; net als pet-care voor hond en kat samen. */
   | 'pet-travel'
+  /**
+   * Wanddecoratie. Bewust gesplitst in hond en kat, net als de kleding:
+   * een bord met een kat hoort op /katten en niet op /honden.
+   */
+  | 'dog-decor'
+  | 'cat-decor'
 
 export interface Category {
   id: ProductCategory
