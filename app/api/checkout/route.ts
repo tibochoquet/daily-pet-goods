@@ -5,6 +5,7 @@ import { getStripe } from '@/lib/stripe'
 import { getVariantById } from '@/lib/products'
 import { calculateDiscount } from '@/lib/discounts'
 import { calculateSaleDiscount } from '@/lib/saleCart'
+import { calculateBundelDiscount } from '@/lib/bordenBundelCart'
 import { isSaleActive } from '@/config/sale'
 import { isPreorder, preorderLabel, preorderZin } from '@/lib/preorder'
 import { business, PUBLIC_BASE_URL, SITE_URL } from '@/lib/business'
@@ -207,23 +208,48 @@ export async function POST(req: NextRequest) {
   // failing - the summary the customer saw is re-rendered from the same
   // rule, so this can only ever mean "no discount", never a surprise one.
   //
-  // Tijdens de actie wordt een code niet eens bekeken. Stripe accepteert
-  // één coupon per sessie, dus stapelen zou betekenen dat we twee
-  // kortingen tot één bedrag samenvoegen en zo meer weggeven dan de
-  // actie belooft. De actie is bovendien altijd minstens zo gunstig als
-  // de enige bestaande code: 10% op alles tegen 10% op alleen jassen.
+  // Geldt er al een automatische korting - de actie of de bundel - dan
+  // wordt een code niet eens bekeken. Stripe accepteert één coupon per
+  // sessie, dus stapelen zou betekenen dat we twee kortingen tot één
+  // bedrag samenvoegen en zo meer weggeven dan de aanbiedingen beloven.
+  /**
+   * De bundelkorting op de wandborden: twee borden voor een vaste prijs,
+   * hond en kat door elkaar. Automatisch, net als de actie - de klant
+   * hoeft er niets voor in te typen.
+   */
+  const bundelDiscount = calculateBundelDiscount(cartLines)
+
+  /**
+   * Eén automatische korting, en dat is de gunstigste van de twee.
+   *
+   * Stripe accepteert één coupon per sessie. De actie en de bundel bij
+   * elkaar optellen zou betekenen dat de borden twee keer korting
+   * krijgen, en dat is meer dan allebei de aanbiedingen beloven. De
+   * klant krijgt dus wat het meest oplevert, en nooit minder dan één van
+   * de twee los.
+   *
+   * Loopt er geen actie - de normale situatie - dan is dit simpelweg de
+   * bundel.
+   */
+  const automatisch =
+    saleDiscount && (!bundelDiscount || saleDiscount.amountOff >= bundelDiscount.amountOff)
+      ? { code: saleDiscount.code, name: saleDiscount.label, amountOff: saleDiscount.amountOff }
+      : bundelDiscount
+        ? { code: bundelDiscount.code, name: bundelDiscount.label, amountOff: bundelDiscount.amountOff }
+        : null
+
   const discountCodeInput =
-    !saleDiscount && typeof body.discountCode === 'string' ? body.discountCode : ''
+    !automatisch && typeof body.discountCode === 'string' ? body.discountCode : ''
   const discountResult = discountCodeInput ? calculateDiscount(discountCodeInput, cartLines) : null
   const codeDiscount = discountResult?.ok ? discountResult.discount : null
 
   // Eén vorm voor beide soorten korting, zodat er hieronder maar één pad
   // naar Stripe loopt.
-  const discount = saleDiscount
-    ? { code: saleDiscount.code, name: saleDiscount.label, amountOff: saleDiscount.amountOff }
-    : codeDiscount
+  const discount =
+    automatisch ??
+    (codeDiscount
       ? { code: codeDiscount.code, name: `Korting (${codeDiscount.code})`, amountOff: codeDiscount.amountOff }
-      : null
+      : null)
 
   // Zonder sleutel valt er niets aan te maken. Apart afvangen en niet in
   // de catch hieronder laten belanden: dit is geen storing bij Stripe

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { isSaleActive } from '@/config/sale'
 import { products } from '@/lib/products'
 import { isPreorder, preorderLabel } from '@/lib/preorder'
+import { bundelVariantIds } from '@/lib/bordenBundelCart'
 import type { TierSuggestie } from '@/components/sale/CartTierProgress'
 import CartClient, { type Preorders } from './CartClient'
 
@@ -87,6 +88,7 @@ export default function CartPage() {
       saleActive={saleActive}
       tierSuggesties={saleActive ? tierSuggesties() : []}
       preorders={preorders()}
+      bundelIds={bundelVariantIds()}
     />
   )
 }

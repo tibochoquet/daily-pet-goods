@@ -42,8 +42,9 @@ export default function Wandborden() {
             Metalen wandborden
           </h2>
           <p className="text-[#6B7280] mt-3 max-w-xl mx-auto leading-relaxed">
-            Tekstborden in vintage stijl, met jouw ras erop. Afgeronde hoeken en vier gaatjes om ze op
-            te hangen, en voordeliger als je er twee neemt.
+            Tekstborden in vintage stijl, met jouw ras erop. Twee borden samen voor{' '}
+            <span className="whitespace-nowrap font-semibold text-[#1A1A1A]">&euro; 49,99</span>, ook
+            een hondenbord en een kattenbord door elkaar.
           </p>
         </div>
 

@@ -9,6 +9,7 @@ import { btwAmount, formatPrice } from '@/lib/business'
 import { sale, saleTierLabel } from '@/config/sale'
 import { discountCentsAt, saleCartTotals, saleDiscountLabel, toCents } from '@/lib/sale'
 import CartTierProgress, { type TierSuggestie } from '@/components/sale/CartTierProgress'
+import { bundelAanbieding, bundelKorting, bundelLabel } from '@/lib/bordenBundel'
 
 /**
  * Variant-id's die pas later verzonden worden, met de datum erbij. Komt
@@ -34,12 +35,47 @@ export default function CartClient({
   saleActive,
   tierSuggesties,
   preorders = {},
+  bundelIds = [],
 }: {
   saleActive: boolean
   tierSuggesties: TierSuggestie[]
   preorders?: Preorders
+  /**
+   * De variant-id's waarop de bundelkorting geldt. Komt van de server
+   * (zie page.tsx), want de winkelwagen bewaart alleen id, naam, prijs
+   * en foto - of iets een bord is, weet hij niet.
+   */
+  bundelIds?: string[]
 }) {
   const { items, subtotal, removeItem, setQuantity, discountCode, setDiscountCode } = useCart()
+
+  /**
+   * De actiekorting en de bundelkorting over deze winkelwagen.
+   *
+   * Allebei met de functies uit lib/ - dezelfde die de checkout aan de
+   * serverkant gebruikt, via lib/saleCart.ts en lib/bordenBundelCart.ts.
+   * Dat is wat garandeert dat het bedrag in dit overzicht gelijk is aan
+   * wat Stripe straks int.
+   */
+  const totals = saleCartTotals(
+    items.map((i) => ({ price: i.price, quantity: i.quantity })),
+    saleActive
+  )
+  const bundel = bundelKorting(
+    items
+      .filter((i) => bundelIds.includes(i.id))
+      .map((i) => ({ price: i.price, quantity: i.quantity }))
+  )
+  /**
+   * Eén automatische korting, en dat is de gunstigste van de twee -
+   * exact de regel die app/api/checkout/route.ts ook aanhoudt. Stripe
+   * accepteert één coupon per sessie, dus ze optellen zou betekenen dat
+   * de borden twee keer korting krijgen.
+   */
+  const saleAmountOff = totals.amountOff
+  const saleWint = saleActive && saleAmountOff > 0 && saleAmountOff >= bundel.amountOff
+  const bundelWint = bundel.amountOff > 0 && !saleWint
+  const automatischeKorting = saleWint ? saleAmountOff : bundelWint ? bundel.amountOff : 0
   const [checkingOut, setCheckingOut] = useState(false)
   const [error, setError] = useState('')
 
@@ -62,11 +98,12 @@ export default function CartClient({
     let cancelled = false
     ;(async () => {
       const lines = JSON.parse(cartKey) as { id: string; quantity: number }[]
-      // Tijdens de actie geldt de actiekorting en wordt een code niet
-      // toegepast. Niet eens navragen: de server zou een nette weigering
-      // terugsturen, maar die zou hier als foutmelding verschijnen voor
-      // een code die de klant dagen eerder heeft ingevuld.
-      if (saleActive || !discountCode || lines.length === 0) {
+      // Geldt er al een automatische korting - de actie of de bundel -
+      // dan wordt een code niet toegepast. Niet eens navragen: de server
+      // zou een nette weigering terugsturen, maar die zou hier als
+      // foutmelding verschijnen voor een code die de klant dagen eerder
+      // heeft ingevuld.
+      if (automatischeKorting > 0 || !discountCode || lines.length === 0) {
         if (!cancelled) setDiscount(null)
         return
       }
@@ -92,7 +129,7 @@ export default function CartClient({
     return () => {
       cancelled = true
     }
-  }, [discountCode, cartKey, saleActive])
+  }, [discountCode, cartKey, automatischeKorting])
 
   const applyCode = useCallback(
     async (e: React.FormEvent) => {
@@ -141,25 +178,9 @@ export default function CartClient({
   // currently in the cart, so a cleared code can't briefly keep
   // discounting during the render before the effect catches up.
   const activeDiscount =
-    !saleActive && discountCode && discount?.code === discountCode ? discount : null
+    automatischeKorting === 0 && discountCode && discount?.code === discountCode ? discount : null
 
-  /**
-   * De actiekorting over deze winkelwagen: welke trede geldt, hoeveel
-   * korting dat is, en wat er nog ontbreekt voor de hoge trede.
-   *
-   * Met `saleCartTotals` uit lib/sale.ts - dezelfde functie die de
-   * checkout aan de serverkant gebruikt, via lib/saleCart.ts. Dat is wat
-   * garandeert dat het bedrag in dit overzicht gelijk is aan wat Stripe
-   * straks int, inclusief het afronden per stuk en inclusief de vraag
-   * welk percentage hier opgaat.
-   */
-  const totals = saleCartTotals(
-    items.map((i) => ({ price: i.price, quantity: i.quantity })),
-    saleActive
-  )
-  const saleAmountOff = totals.amountOff
-
-  const total = Math.max(0, subtotal - saleAmountOff - (activeDiscount?.amountOff ?? 0))
+  const total = Math.max(0, subtotal - automatischeKorting - (activeDiscount?.amountOff ?? 0))
 
   /**
    * De laatste verzenddatum in deze winkelwagen, of null.
@@ -362,7 +383,7 @@ export default function CartClient({
                 <span>Subtotaal</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
-              {saleActive && saleAmountOff > 0 && (
+              {saleWint && (
                 /* Met het percentage dat echt is toegepast, en met
                    exact hetzelfde label als de kortingsregel op de
                    betaalpagina van Stripe - zie saleDiscountLabel. */
@@ -372,6 +393,27 @@ export default function CartClient({
                     &minus; {formatPrice(saleAmountOff)}
                   </span>
                 </div>
+              )}
+              {bundelWint && (
+                /* Zelfde label als op de betaalpagina van Stripe en in
+                   de bestelmail - zie bundelLabel. */
+                <div className="flex items-center justify-between gap-2 text-[#2C4A3E]">
+                  <span>{bundelLabel(bundel.bundels)}</span>
+                  <span className="whitespace-nowrap font-medium">
+                    &minus; {formatPrice(bundel.amountOff)}
+                  </span>
+                </div>
+              )}
+              {/* Eén bord te weinig voor een bundel is precies het moment
+                  om het te zeggen: hier staat het bedrag, en de klant kan
+                  nog terug. Niet tijdens de actie, want dan geldt de
+                  actiekorting en zou dit een korting beloven die hij niet
+                  krijgt. */}
+              {!saleWint && bundel.nogNodig > 0 && bundel.aantal > 0 && (
+                <p className="text-xs leading-relaxed text-[#2C4A3E]">
+                  Nog {bundel.nogNodig} bord erbij en je betaalt {bundelAanbieding()}. Een hondenbord
+                  en een kattenbord door elkaar mag ook.
+                </p>
               )}
               {activeDiscount && (
                 <div className="flex justify-between text-[#2C4A3E]">

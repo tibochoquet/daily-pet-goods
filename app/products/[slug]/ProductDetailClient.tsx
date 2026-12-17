@@ -51,6 +51,7 @@ export default function ProductDetailClient({
   preorderDatum = null,
   kleuren = [],
   ontwerpen = [],
+  bundelRegel = null,
   review = null,
   reviewUitgelicht = null,
 }: {
@@ -59,6 +60,7 @@ export default function ProductDetailClient({
   preorderDatum?: string | null
   kleuren?: KleurKeuze[]
   ontwerpen?: OntwerpKeuze[]
+  bundelRegel?: string | null
   review?: ReviewSamenvatting | null
   reviewUitgelicht?: UitgelichteReview | null
 }) {
@@ -352,6 +354,16 @@ export default function ProductDetailClient({
                 <span className="text-sm text-[#9CA3AF] ml-2">incl. verzending</span>
               </>
             )}
+            {/* De bundel staat direct onder de prijs, want daar wordt de
+                prijs beoordeeld. Hij is geen keuze op deze pagina: er
+                gaat één bord in de wagen, en de korting volgt zodra er
+                een tweede bij ligt - van welk ontwerp dan ook. */}
+            {bundelRegel && (
+              <p className="mt-3 text-sm leading-relaxed text-[#2C4A3E]">
+                <span className="font-semibold">{bundelRegel}</span>. Ook een hondenbord en een
+                kattenbord door elkaar. De korting valt vanzelf in je winkelwagen.
+              </p>
+            )}
           </div>
 
           {/* Kleurkeuze. Elke kleur houdt zijn eigen pagina - en dus
@@ -405,9 +417,10 @@ export default function ProductDetailClient({
               rassen bestaat, is "staat mijn ras erbij" de eerste vraag,
               en wie die vraag onderaan pas beantwoord ziet, is al weg.
 
-              Eén rij die opzij scrollt in plaats van een raster, zodat
-              vierendertig miniaturen de knop niet van het scherm duwen.
-              De miniaturen zijn aparte kleine bestanden; zie het veld
+              Allemaal in beeld en niet in een rij die opzij scrolt:
+              zijwaarts slepen om te zien of jouw ras erbij staat, is
+              precies het werk dat je een bezoeker niet wilt geven. De
+              miniaturen zijn aparte kleine bestanden; zie het veld
               `miniatuur` in lib/types.ts. */}
           {ontwerpen.length > 0 && (
             <div className="mb-6">
@@ -417,13 +430,13 @@ export default function ProductDetailClient({
                   {ontwerpen.length} {ontwerpen.length === 1 ? 'ander ontwerp' : 'andere ontwerpen'}
                 </span>
               </p>
-              <div className="flex gap-2 overflow-x-auto pb-2">
+              <div className="flex flex-wrap gap-2">
                 {ontwerpen.map((o) => (
                   <Link
                     key={o.slug}
                     href={`/products/${o.slug}`}
                     title={o.naam}
-                    className="group/ontwerp relative block h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E8E2D9] bg-[#FAFAF7] transition-colors hover:border-[#2C4A3E]"
+                    className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#E8E2D9] bg-[#FAFAF7] transition-colors hover:border-[#2C4A3E] sm:h-14 sm:w-14"
                   >
                     <Image src={o.foto} alt={o.naam} fill className="object-contain" sizes="56px" />
                   </Link>

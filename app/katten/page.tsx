@@ -118,7 +118,7 @@ export default function KattenPage() {
             eyebrow: 'Aan de muur',
             title: 'Een kat kijkt er anders tegenaan',
             description:
-              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen, en voordeliger als je er twee neemt.',
+              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen. Twee borden samen € 49,99, ook een hondenbord en een kattenbord door elkaar.',
             ctaLabel: 'Bekijk de collectie',
             ctaHref: '/katten#wandborden',
             // Zie /honden: ook hier staat voorlopig een bordfoto.

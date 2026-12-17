@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { andereOntwerpen, colorSiblings, products } from '@/lib/products'
+import { andereOntwerpen, colorSiblings, productFamilie, products } from '@/lib/products'
+import { BUNDEL_FAMILIE, bundelAanbieding } from '@/lib/bordenBundel'
 import ProductDetailClient from './ProductDetailClient'
 import JsonLd from '@/components/JsonLd'
 import ProductReviews from '@/components/shop/ProductReviews'
@@ -113,6 +114,16 @@ export default async function ProductPage({ params }: Props) {
     label: p.color?.label ?? p.name,
     swatch: p.color?.swatch ?? '#E8E2D9',
   }))
+  /**
+   * De bundelaanbieding, als die op dit product geldt.
+   *
+   * Als tekst van de server naar beneden, zodat de productdata en de
+   * bundelregels niet mee de browserbundel in hoeven. Staat er niets,
+   * dan hoort dit product niet bij de bundel en toont de pagina er ook
+   * niets over.
+   */
+  const bundelRegel =
+    productFamilie(product.category) === BUNDEL_FAMILIE ? bundelAanbieding() : null
   /**
    * De andere ontwerpen van hetzelfde artikel, als rijtje miniaturen
    * voor bovenaan de pagina. Alleen wat dat rijtje nodig heeft: anders
@@ -271,6 +282,7 @@ export default async function ProductPage({ params }: Props) {
         preorderDatum={preorderDatum}
         kleuren={kleuren}
         ontwerpen={ontwerpen}
+        bundelRegel={bundelRegel}
         review={reviewRegel}
         reviewUitgelicht={uitgelicht}
       />

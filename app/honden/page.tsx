@@ -140,7 +140,7 @@ export default function HondenPage() {
             eyebrow: 'Aan de muur',
             title: 'Zonder hond is het maar een huis',
             description:
-              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen, en voordeliger als je er twee neemt.',
+              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen. Twee borden samen € 49,99, ook een hondenbord en een kattenbord door elkaar.',
             ctaLabel: 'Bekijk de collectie',
             ctaHref: '/honden#wandborden',
             // Een bordfoto als sectiebeeld. Hij wordt hier naar 16:9

@@ -1,4 +1,5 @@
 import type { Product, ProductVariant } from './types'
+import { bundelAanbieding } from './bordenBundel'
 
 /**
  * De metalen tekstborden met honden en katten.
@@ -32,9 +33,16 @@ const WANDBORDEN_LIVE = true
 const AFMETING_VIERKANT: string | null = '30 x 30 cm'
 const AFMETING_LIGGEND: string | null = null
 
-/** Eén bord, en twee borden samen. De tweede is een bundelprijs en dus geen 2 x de eerste. */
+/**
+ * De prijs van één bord.
+ *
+ * Twee borden samen zijn goedkoper, maar dat is geen tweede variant van
+ * dit product: van elk ontwerp is er maar één exemplaar, dus twee keer
+ * hetzelfde bord is niet te leveren. De bundel geldt over de borden in
+ * de winkelwagen samen - hond en kat door elkaar - en staat in
+ * lib/bordenBundel.ts.
+ */
 const PRIJS_PER_STUK = 34.99
-const PRIJS_PER_TWEE = 49.99
 
 /**
  * De fabrikant in de structured data. Bewust met spaties geschreven:
@@ -128,7 +136,7 @@ function afmeting(rij: BordRij): string | null {
 }
 
 /** De specificaties. Alleen wat we echt weten; een onbekende maat valt weg. */
-function specs(rij: BordRij, aantal: number): Record<string, string> {
+function specs(rij: BordRij): Record<string, string> {
   const maat = afmeting(rij)
   return {
     ...(maat ? { Afmetingen: maat } : {}),
@@ -136,7 +144,6 @@ function specs(rij: BordRij, aantal: number): Record<string, string> {
     Materiaal: 'metaal',
     'Afgeronde hoeken': 'ja',
     Ophanggaatjes: '4, in de hoeken',
-    Aantal: aantal === 1 ? '1 bord' : '2 borden',
   }
 }
 
@@ -180,20 +187,32 @@ function kenmerken(rij: BordRij): string[] {
     `Metalen wandbord in vintage stijl met een foto van een ${rij.fotoRas}.`,
     ...(maat ? [`Formaat ${maat}.`] : []),
     'Afgeronde hoeken en vier gaatjes in de hoeken om het op te hangen.',
-    'Per stuk of per twee: twee borden samen kosten minder dan twee losse.',
+    `${bundelAanbieding()}: de korting valt vanzelf in je winkelwagen, ook bij een hondenbord en een kattenbord door elkaar.`,
   ]
 }
 
+/**
+ * Eén variant per bord, want er valt niets te kiezen: één ontwerp, één
+ * prijs. Het label komt op de bon van Stripe en in de bestelmail te
+ * staan achter de productnaam, dus daar staat de maat - net als bij de
+ * andere producten met één variant.
+ *
+ * Het id houdt het achtervoegsel `-1` dat er bij het aanmaken op zat.
+ * Dat is geen schoonheid maar veiligheid: een winkelwagen die in de
+ * browser van een bezoeker staat, verwijst naar dat id.
+ */
 function varianten(rij: BordRij): ProductVariant[] {
-  const foto = `/assets/products/${rij.slug}/img_1.jpg`
-  const alt = altTekst(rij)
-  // Beide varianten tonen hetzelfde bord; het verschil is alleen het
-  // aantal. De prijs van "2 stuks" is een vast bedrag en geen korting,
-  // zodat er in de checkout niets aan gerekend hoeft te worden - die
-  // leest deze prijs rechtstreeks (zie app/api/checkout/route.ts).
+  const maat = afmeting(rij)
   return [
-    { id: `${rij.slug}-1`, label: '1 stuk', price: PRIJS_PER_STUK, image: foto, imageAlts: [alt], specs: specs(rij, 1), ...(rij.uitverkocht ? { inStock: false } : {}) },
-    { id: `${rij.slug}-2`, label: '2 stuks', price: PRIJS_PER_TWEE, image: foto, imageAlts: [alt], specs: specs(rij, 2), ...(rij.uitverkocht ? { inStock: false } : {}) },
+    {
+      id: `${rij.slug}-1`,
+      label: maat ?? (rij.liggend ? 'Liggend formaat' : 'Vierkant'),
+      price: PRIJS_PER_STUK,
+      image: `/assets/products/${rij.slug}/img_1.jpg`,
+      imageAlts: [altTekst(rij)],
+      specs: specs(rij),
+      ...(rij.uitverkocht ? { inStock: false } : {}),
+    },
   ]
 }
 
@@ -202,7 +221,7 @@ export const wandborden: Product[] = RIJEN.map((rij) => ({
   name: rij.naam,
   category: rij.soort === 'hond' ? 'dog-decor' : 'cat-decor',
   description: beschrijving(rij),
-  shortDescription: `Metalen wandbord in vintage stijl met een ${rij.fotoRas}, per stuk of per twee.`,
+  shortDescription: `Metalen wandbord in vintage stijl met een ${rij.fotoRas}. ${bundelAanbieding()}.`,
   features: kenmerken(rij),
   badge: 'new',
   published: WANDBORDEN_LIVE,
@@ -215,6 +234,5 @@ export const wandborden: Product[] = RIJEN.map((rij) => ({
   // ras erbij" is hier de eerste vraag, dus die hoort boven de knop en
   // niet onderaan de pagina.
   toonAndereOntwerpen: true,
-  variantTitle: 'Aantal',
   variants: varianten(rij),
 }))
