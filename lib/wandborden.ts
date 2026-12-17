@@ -16,7 +16,7 @@ import type { Product, ProductVariant } from './types'
  */
 
 /** Zet dit op `true` zodra de borden in de winkel mogen staan. */
-const WANDBORDEN_LIVE = false
+const WANDBORDEN_LIVE = true
 
 /**
  * De maten van de borden.

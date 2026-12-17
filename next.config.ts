@@ -23,18 +23,26 @@ const nextConfig: NextConfig = {
       { source: '/cat-cooling', destination: '/katten#koelmatten', permanent: true },
       { source: '/terms', destination: '/algemene-voorwaarden', permanent: true },
 
-      // Alle oudere haarverwijderaars zijn uit het assortiment, ook de
-      // losse van 19,95 die hier eerst het doel van was. Wat overblijft is
-      // de driedelige set. Deze pagina's stonden in de sitemap en zijn dus
-      // geïndexeerd, dus wijzen we ze door naar het product dat er nog wel
-      // is in plaats van bezoekers op een 404 te laten lopen.
+      // De haarverwijderaars zijn uit het assortiment, nu ook de
+      // driedelige set waar de oudere pagina's eerst naar doorwezen. Er is
+      // geen vervanger, dus ze komen uit bij het overzicht in plaats van
+      // bij een 404 - deze pagina's stonden in de sitemap en zijn dus
+      // geïndexeerd.
       ...['hondenharen-verwijderaar', 'kattenharen-verwijderaar', 'hondenharen-verwijderaar-rhino',
           'kattenharen-verwijderaar-rhino', 'dierenharen-verwijderaar-rhino',
-          'dierenharen-verwijderaar'].map((slug) => ({
+          'dierenharen-verwijderaar', 'dierenharen-verwijderaar-set'].map((slug) => ({
         source: `/products/${slug}`,
-        destination: '/products/dierenharen-verwijderaar-set',
+        destination: '/shop',
         permanent: true,
       })),
+
+      // Uit het assortiment per 17 december 2026. Elk wijst naar wat er
+      // het dichtst bij komt: de bamboe hondenvoerbak naar de andere
+      // verhoogde hondenbak, de kattenversie naar de kattenbakken (daar is
+      // geen verhoogde meer), en de tunnel naar de rest van spelen & rusten.
+      { source: '/products/verhoogde-voerbak-bamboe-hond', destination: '/products/verhoogde-hondenbak', permanent: true },
+      { source: '/products/verhoogde-voerbak-bamboe-kat', destination: '/katten#kattenbakken', permanent: true },
+      { source: '/products/kattentunnel', destination: '/katten#spelen', permanent: true },
     ]
   },
   images: {

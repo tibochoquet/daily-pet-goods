@@ -89,7 +89,6 @@ export default function KattenPage() {
             image: '/assets/products/9300000390727042/img_7.jpg',
             imageAlt: 'Kat ligt in een grijze kattentunnel met kussen in de woonkamer',
             tags: [
-              { label: 'Kattentunnel met Kussen', price: 34.99, href: '/products/kattentunnel', top: '72%', left: '48%' },
             ],
           },
           products: getProductsByCategory('cat-play'),
@@ -110,27 +109,6 @@ export default function KattenPage() {
           },
           // Dezelfde draagtassen als op /honden: ze zijn voor allebei.
           products: getProductsByCategory('pet-travel'),
-        },
-        {
-          id: 'verzorging',
-          navLabel: 'Verzorging',
-          breadcrumbLabel: 'Verzorging',
-          hero: {
-            eyebrow: 'Kattenharen, overal',
-            title: 'Weg met haren op de bank',
-            description:
-              'Een driedelige set tegen losse haren: een borstelhandschoen voor de vacht, een haarverwijderaar voor tapijt en bank, en een textielhandschoen voor je kleding en de autostoelen.',
-            ctaLabel: 'Bekijk de collectie',
-            ctaHref: '/katten#verzorging',
-            image: '/assets/products/dierenharen-verwijderaar-set/img_8.jpg',
-            imageAlt: 'De haarverwijderaar trekt losse haren van een stoffen bank',
-            tags: [
-              { label: 'Verwijderaar Set 3-delig', price: 29.99, href: '/products/dierenharen-verwijderaar-set', top: '70%', left: '45%' },
-            ],
-          },
-          // Eén set voor hond en kat; de losse verwijderaar en de aparte
-          // honden- en kattenversies zijn uit het assortiment.
-          products: [...getProductsByCategory('cat-care'), ...getProductsByCategory('pet-care')],
         },
         {
           id: 'wandborden',
