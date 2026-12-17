@@ -203,6 +203,12 @@ export default async function ProductPage({ params }: Props) {
     name: product.name,
     description: product.shortDescription,
     brand: { '@type': 'Brand', name: business.brandName },
+    // Alleen bij een product waarvan de fabrikant een andere partij is
+    // dan de winkel. Staat niet op de pagina zelf; dit is het veld waar
+    // een prijsvergelijker of de GPSR-regels naar kijken.
+    ...(product.manufacturer
+      ? { manufacturer: { '@type': 'Organization', name: product.manufacturer } }
+      : {}),
     // Eén product, één GTIN. Bij een product met meerdere maten hoort de
     // EAN bij de variant en niet bij de groep, dus dan laten we hem weg.
     ...(product.variants.length === 1 && product.variants[0].ean

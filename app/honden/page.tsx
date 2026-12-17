@@ -153,6 +153,25 @@ export default function HondenPage() {
           // honden- en kattenversies zijn uit het assortiment.
           products: [...getProductsByCategory('dog-care'), ...getProductsByCategory('pet-care')],
         },
+        {
+          id: 'wandborden',
+          navLabel: 'Metalen wandborden',
+          breadcrumbLabel: 'Metalen wandborden',
+          hero: {
+            eyebrow: 'Aan de muur',
+            title: 'Zonder hond is het maar een huis',
+            description:
+              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen, en voordeliger als je er twee neemt.',
+            ctaLabel: 'Bekijk de collectie',
+            ctaHref: '/honden#wandborden',
+            // Een bordfoto als sectiebeeld. Hij wordt hier naar 16:9
+            // bijgesneden en gaat half onder de donkere laag, dus dit is
+            // de plek voor een echte sfeerfoto zodra die er is.
+            image: '/assets/products/metalen-tekstbord-shih-tzu-liggend/img_1.jpg',
+            imageAlt: 'Metalen wandbord met een Shih Tzu en een Engelse tekst',
+          },
+          products: getProductsByCategory('dog-decor'),
+        },
       ]}
     />
   )

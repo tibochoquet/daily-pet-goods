@@ -132,6 +132,23 @@ export default function KattenPage() {
           // honden- en kattenversies zijn uit het assortiment.
           products: [...getProductsByCategory('cat-care'), ...getProductsByCategory('pet-care')],
         },
+        {
+          id: 'wandborden',
+          navLabel: 'Metalen wandborden',
+          breadcrumbLabel: 'Metalen wandborden',
+          hero: {
+            eyebrow: 'Aan de muur',
+            title: 'Een kat kijkt er anders tegenaan',
+            description:
+              'Metalen tekstborden in vintage stijl, met een foto van het ras en een Engelse tekst eronder. Afgeronde hoeken en vier gaatjes in de hoeken om ze op te hangen, en voordeliger als je er twee neemt.',
+            ctaLabel: 'Bekijk de collectie',
+            ctaHref: '/katten#wandborden',
+            // Zie /honden: ook hier staat voorlopig een bordfoto.
+            image: '/assets/products/metalen-tekstbord-maine-coon/img_1.jpg',
+            imageAlt: 'Metalen wandbord met een Maine Coon en een Engelse tekst',
+          },
+          products: getProductsByCategory('cat-decor'),
+        },
       ]}
     />
   )

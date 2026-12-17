@@ -1,4 +1,5 @@
 import type { Product, Category, ProductCategory, ProductVariant } from './types'
+import { wandborden } from './wandborden'
 
 /**
  * Product data mirrored from the Daily Lifegoods bol.com listings.
@@ -9,7 +10,12 @@ import type { Product, Category, ProductCategory, ProductVariant } from './types
  *    has no size attribute the distinguishing dimension or colour is used.
  *  - Prices are the live per-variant bol prices, not the family low price.
  */
-export const products: Product[] = [
+/**
+ * De producten zoals ze hier staan opgeschreven. Niet rechtstreeks
+ * gebruiken: `products` hieronder is de lijst die de winkel toont, en
+ * die laat concepten weg.
+ */
+const opgeschrevenProducten: Product[] = [
   {
     slug: "verhoogde-hondenbak",
     name: "Verhoogde Hondenbak",
@@ -2972,6 +2978,28 @@ export const products: Product[] = [
   },
 ]
 
+/**
+ * De producten die in de winkel staan.
+ *
+ * De wandborden staan in een eigen bestand omdat het er zesenveertig
+ * zijn die alleen in hun foto en hun tekst verschillen; zie
+ * lib/wandborden.ts.
+ *
+ * Concepten (`published: false`) vallen hier weg, en daarmee overal:
+ * overzichten, productpagina's, sitemap, gerelateerde producten en de
+ * checkout lezen allemaal uit deze lijst. Eén filter in plaats van een
+ * controle op elke plek, want zo'n controle wordt bij de volgende
+ * nieuwe pagina vergeten - en dan staat een concept stilletjes te koop.
+ *
+ * Let op bij het terugzetten van een product naar concept: een product
+ * dat ooit verkocht is, hoort hier te blijven staan. lib/orderEmailData.ts
+ * zoekt de regels van een bestelling hierin op, en een weggehaald
+ * product betekent een bestelbevestiging zonder productnaam.
+ */
+export const products: Product[] = [...opgeschrevenProducten, ...wandborden].filter(
+  (p) => p.published !== false
+)
+
 export const categories: Category[] = [
   {
     id: 'dog-feeding',
@@ -3056,6 +3084,20 @@ export const categories: Category[] = [
     slug: 'pet-care',
     description: 'Praktische hulp tegen losse haren op de bank, in de auto en op je kleding.',
     image: '/assets/products/dierenharen-verwijderaar-set/img_1.jpg',
+  },
+  {
+    id: 'dog-decor',
+    name: 'Metalen wandborden hond',
+    slug: 'dog-signs',
+    description: 'Metalen tekstborden in vintage stijl, per hondenras, met een Engelse tekst.',
+    image: '/assets/products/metalen-tekstbord-border-collie/img_1.jpg',
+  },
+  {
+    id: 'cat-decor',
+    name: 'Metalen wandborden kat',
+    slug: 'cat-signs',
+    description: 'Metalen tekstborden in vintage stijl, per kattenras, met een Engelse tekst.',
+    image: '/assets/products/metalen-tekstbord-maine-coon/img_1.jpg',
   },
 ]
 

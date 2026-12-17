@@ -53,6 +53,12 @@ export default function ProductDetailClient({
   review?: ReviewSamenvatting | null
   reviewUitgelicht?: UitgelichteReview | null
 }) {
+  /**
+   * Een foto die zelf al een witte rand heeft, krijgt een witte
+   * achtergrond en wordt niet bijgesneden - zie de toelichting in
+   * components/shop/ProductCard.tsx, waar de kaart hetzelfde doet.
+   */
+  const witteFoto = product.fotoAchtergrond === 'wit'
   const geheugen = useSizeMemory()
   /**
    * Begin op de maat die de bezoeker net koos, en anders op de eerste
@@ -156,7 +162,11 @@ export default function ProductDetailClient({
         {/* Gallery */}
         <div className="space-y-3">
           {/* Main media */}
-          <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#F3EDE3]">
+          <div
+            className={`relative aspect-square rounded-2xl overflow-hidden ${
+              witteFoto ? 'bg-[#FAFAF7]' : 'bg-[#F3EDE3]'
+            }`}
+          >
             {active.type === 'video' ? (
               <video
                 key={active.src}
@@ -174,7 +184,7 @@ export default function ProductDetailClient({
                 src={active.src}
                 alt={active.alt}
                 fill
-                className="object-cover"
+                className={witteFoto ? 'object-contain' : 'object-cover'}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
               />
@@ -224,7 +234,7 @@ export default function ProductDetailClient({
                       src={item.src}
                       alt={item.alt}
                       fill
-                      className="object-cover"
+                      className={witteFoto ? 'object-contain' : 'object-cover'}
                       sizes="64px"
                     />
                   )}

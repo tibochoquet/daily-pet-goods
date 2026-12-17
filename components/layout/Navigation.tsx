@@ -18,6 +18,7 @@ const shopCategories = [
       { href: '/honden#uitlaten', label: 'Uitlaten & wandelen' },
       { href: '/honden#hondenkleding', label: 'Hondenkleding' },
       { href: '/honden#verzorging', label: 'Verzorging' },
+      { href: '/honden#wandborden', label: 'Metalen wandborden' },
     ],
   },
   {
@@ -30,6 +31,7 @@ const shopCategories = [
       { href: '/katten#spelen', label: 'Spelen & rusten' },
       { href: '/katten#vervoer', label: 'Vervoer & draagtassen' },
       { href: '/katten#verzorging', label: 'Verzorging' },
+      { href: '/katten#wandborden', label: 'Metalen wandborden' },
     ],
   },
 ]

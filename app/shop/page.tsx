@@ -28,6 +28,8 @@ const categoryLabels: Record<string, string> = {
   'dog-care': 'Verzorging hond',
   'cat-care': 'Verzorging kat',
   'pet-care': 'Verzorging & schoonmaak',
+  'dog-decor': 'Metalen wandborden hond',
+  'cat-decor': 'Metalen wandborden kat',
 }
 
 export default function ShopPage() {
