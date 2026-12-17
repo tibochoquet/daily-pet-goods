@@ -81,6 +81,20 @@ function preorders(): Preorders {
   return regels
 }
 
+/**
+ * Alle variant-id's die nu te bestellen zijn.
+ *
+ * Een winkelwagen blijft maanden in de browser van een bezoeker staan.
+ * Gaat er intussen een product uit het assortiment - zoals vandaag de
+ * haarverwijderaar-set, de bamboe voerbakken en de kattentunnel - dan
+ * verwijst zo'n regel naar een variant die niet meer bestaat. Met deze
+ * lijst kan de winkelwagen dat zien en zegt hij het, in plaats van dat
+ * de checkout de hele bestelling weigert.
+ */
+function geldigeVariantIds(): string[] {
+  return products.flatMap((product) => product.variants.map((v) => v.id))
+}
+
 export default function CartPage() {
   const saleActive = isSaleActive()
   return (
@@ -89,6 +103,7 @@ export default function CartPage() {
       tierSuggesties={saleActive ? tierSuggesties() : []}
       preorders={preorders()}
       bundelIds={bundelVariantIds()}
+      geldigeIds={geldigeVariantIds()}
     />
   )
 }

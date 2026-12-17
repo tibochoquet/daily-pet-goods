@@ -36,6 +36,7 @@ export default function CartClient({
   tierSuggesties,
   preorders = {},
   bundelIds = [],
+  geldigeIds = [],
 }: {
   saleActive: boolean
   tierSuggesties: TierSuggestie[]
@@ -46,8 +47,38 @@ export default function CartClient({
    * en foto - of iets een bord is, weet hij niet.
    */
   bundelIds?: string[]
+  /**
+   * Alle variant-id's die op dit moment te bestellen zijn. Komt van de
+   * server (zie page.tsx).
+   */
+  geldigeIds?: string[]
 }) {
-  const { items, subtotal, removeItem, setQuantity, discountCode, setDiscountCode } = useCart()
+  const { items, removeItem, setQuantity, discountCode, setDiscountCode } = useCart()
+
+  /**
+   * Regels die niet meer te bestellen zijn.
+   *
+   * De winkelwagen staat in de browser van de bezoeker en blijft daar
+   * maanden staan. Gaat er intussen een product uit het assortiment, dan
+   * verwijst zo'n regel naar een variant die niet meer bestaat - en
+   * weigert de checkout de hele bestelling, met een melding waar de
+   * klant niets aan heeft en zonder dat hij ziet welke regel het is.
+   *
+   * Ze worden hier niet stilletjes weggegooid: wat de klant erin heeft
+   * gelegd blijft staan, met een melding en de prullenbak ernaast. Ze
+   * tellen alleen niet meer mee in de bedragen en gaan niet mee naar de
+   * checkout, zodat de rest van de winkelwagen gewoon afgerekend kan
+   * worden.
+   *
+   * De lege lijst is een vangnet: zou `geldigeIds` ooit leeg
+   * binnenkomen, dan is dat eerder een fout aan onze kant dan een
+   * winkelwagen vol vervallen producten, en dan mag dit niets doen.
+   */
+  const vervallen = new Set(
+    geldigeIds.length === 0 ? [] : items.filter((i) => !geldigeIds.includes(i.id)).map((i) => i.id)
+  )
+  const geldigeItems = items.filter((i) => !vervallen.has(i.id))
+  const subtotal = geldigeItems.reduce((som, i) => som + i.price * i.quantity, 0)
 
   /**
    * De actiekorting en de bundelkorting over deze winkelwagen.
@@ -58,11 +89,11 @@ export default function CartClient({
    * wat Stripe straks int.
    */
   const totals = saleCartTotals(
-    items.map((i) => ({ price: i.price, quantity: i.quantity })),
+    geldigeItems.map((i) => ({ price: i.price, quantity: i.quantity })),
     saleActive
   )
   const bundel = bundelKorting(
-    items
+    geldigeItems
       .filter((i) => bundelIds.includes(i.id))
       .map((i) => ({ price: i.price, quantity: i.quantity }))
   )
@@ -84,7 +115,7 @@ export default function CartClient({
   const [discountError, setDiscountError] = useState('')
   const [applying, setApplying] = useState(false)
 
-  const cartLines = items.map((i) => ({ id: i.id, quantity: i.quantity }))
+  const cartLines = geldigeItems.map((i) => ({ id: i.id, quantity: i.quantity }))
   const cartKey = JSON.stringify(cartLines)
 
   /**
@@ -305,10 +336,16 @@ export default function CartClient({
                 </h3>
                 <p className="text-xs text-[#9CA3AF] mb-3">
                   {item.variantLabel}
-                  {preorders[item.id] && (
-                    <span className="block text-[#6B7280]">
-                      Pre-order &middot; verzonden vanaf {preorders[item.id].label}
+                  {vervallen.has(item.id) ? (
+                    <span className="block font-medium text-[#C8745A]">
+                      Niet meer te bestellen. Haal dit product weg om af te rekenen.
                     </span>
+                  ) : (
+                    preorders[item.id] && (
+                      <span className="block text-[#6B7280]">
+                        Pre-order &middot; verzonden vanaf {preorders[item.id].label}
+                      </span>
+                    )
                   )}
                 </p>
 
@@ -506,7 +543,7 @@ export default function CartClient({
             <button
               type="button"
               onClick={handleCheckout}
-              disabled={checkingOut}
+              disabled={checkingOut || cartLines.length === 0}
               className="block w-full rounded-full bg-[#C8745A] py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#A85E45] disabled:opacity-60"
             >
               {checkingOut ? 'Bezig...' : 'Doorgaan naar betalen'}
